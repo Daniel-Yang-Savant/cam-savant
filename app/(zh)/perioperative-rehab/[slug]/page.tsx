@@ -14,7 +14,7 @@ import PrintButton from '@/components/PrintButton'
 import ArticleTakeaways from '@/components/ArticleTakeaways'
 import ContextualCareCTA from '@/components/ContextualCareCTA'
 import PerioperativeExerciseGallery from '@/components/PerioperativeExerciseGallery'
-import { bilingualAlternates } from '@/lib/locales'
+import { bilingualAlternates, ENGLISH_PERIOP_SLUGS } from '@/lib/locales'
 import { injectContextualCareCTA } from '@/lib/article-enhancements'
 
 interface Props {
@@ -44,11 +44,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const ogImage =
     post.frontmatter.coverImage || '/images/covers/perioperative-rehab.jpg'
+  const articlePath = `/perioperative-rehab/${slug}`
 
   return {
     title: post.frontmatter.title,
     description: post.frontmatter.excerpt,
-    alternates: bilingualAlternates(`/perioperative-rehab/${slug}`),
+    alternates: ENGLISH_PERIOP_SLUGS.includes(slug)
+      ? bilingualAlternates(articlePath)
+      : { canonical: articlePath },
     robots: {
       index: false,
       follow: false,
@@ -106,7 +109,7 @@ export default async function PerioperativeRehabArticlePage({ params }: Props) {
             className="mb-6"
             items={[
               { label: '首頁', href: '/' },
-              { label: '術後復健', href: '/perioperative-rehab' },
+              { label: '手術復健', href: '/perioperative-rehab' },
               { label: frontmatter.title },
             ]}
           />
@@ -154,7 +157,7 @@ export default async function PerioperativeRehabArticlePage({ params }: Props) {
                   )}
                 </div>
                 <span className="text-xs font-semibold tracking-widest uppercase px-2.5 py-1 rounded-full bg-neutral-100 dark:bg-neutral-700 text-neutral-600 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-600">
-                  術後復健
+                  手術復健
                 </span>
               </div>
               <ArticleReview metadata={frontmatter} locale="zh" />
@@ -162,9 +165,8 @@ export default async function PerioperativeRehabArticlePage({ params }: Props) {
 
             {/* ── Medical disclaimer ── */}
             <div className="bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 rounded-xl px-5 py-4 mb-8 text-sm text-amber-800 dark:text-amber-200 leading-relaxed">
-              <strong>⚠️ 重要提醒：</strong>
-              本復健計劃僅供參考，實際進程須由您的主責醫師依個別狀況評估調整。
-              如有疼痛加劇、腫脹異常或其他不適，請立即停止並回診。
+              <strong>重要提醒。</strong>
+              請依手術與復健團隊給您的活動限制與訓練方式。若練習時出現新症狀或不適加劇，請先停止並依症狀尋求醫療協助。
             </div>
 
             <ArticleTakeaways takeaways={frontmatter.takeaways} />
@@ -199,7 +201,7 @@ export default async function PerioperativeRehabArticlePage({ params }: Props) {
                 href="/perioperative-rehab"
                 className="text-sm text-neutral-500 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-neutral-100 transition-colors"
               >
-                ← 返回術後復健
+                ← 返回手術復健
               </Link>
             </div>
           </div>

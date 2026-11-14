@@ -2,7 +2,7 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: '存取受限 | CAM Savant',
+  title: '手術復健｜存取受限',
   robots: { index: false, follow: false },
 }
 
@@ -36,7 +36,7 @@ export default function LockedPage() {
 
         {/* Title */}
         <h1 className="text-2xl font-bold tracking-tight text-neutral-950 mb-3">
-          此頁面僅供就診患者閱覽
+          手術復健專區僅供就診患者閱覽
         </h1>
 
         {/* Description */}

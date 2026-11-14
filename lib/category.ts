@@ -20,7 +20,7 @@ export const CATEGORY_LABELS: Record<string, string> = {
   'rehabilitation-medicine': '復健醫學',
   'functional-medicine': '功能醫學',
   'fsm': 'FSM',
-  'perioperative-rehab': '術後復健',
+  'perioperative-rehab': '手術復健',
 }
 
 export const CATEGORY_DESCRIPTIONS: Record<string, string> = {
@@ -35,5 +35,5 @@ export const CATEGORY_DESCRIPTIONS: Record<string, string> = {
   'fsm':
     'FSM（頻率共振微電流）的臨床應用、生理機轉與實證研究。',
   'perioperative-rehab':
-    '術前備戰與術後復健的完整照護路徑，加速功能恢復並降低手術風險。',
+    '依手術類型提供術前準備、物理治療訓練與術後功能恢復的衛教。',
 }

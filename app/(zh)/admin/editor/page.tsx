@@ -72,7 +72,7 @@ const CATEGORY_LABELS: Record<string, string> = {
   'rehabilitation-medicine': '復健醫學',
   'functional-medicine': '功能醫學',
   'fsm': 'FSM',
-  'perioperative-rehab': '術後復健',
+  'perioperative-rehab': '手術復健',
 }
 
 // ── Main Editor component ──────────────────────────────────────────────────

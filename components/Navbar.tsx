@@ -310,7 +310,7 @@ export default function Navbar({ locale = 'zh', homeHasHeading = false }: Navbar
             {!isEnglish && (
               <details ref={mobileMenuRef} className="mt-2 border-t border-neutral-100 pt-2 dark:border-neutral-800">
                 <summary className="flex min-h-11 cursor-pointer items-center justify-between text-sm font-medium text-neutral-700 dark:text-neutral-200">
-                  文章分類與術後復健 <span aria-hidden="true">＋</span>
+                  文章分類與手術復健 <span aria-hidden="true">＋</span>
                 </summary>
                 <ul className="grid grid-cols-2 gap-x-3 pb-2">
                   {ARTICLE_LINKS.map((link) => (

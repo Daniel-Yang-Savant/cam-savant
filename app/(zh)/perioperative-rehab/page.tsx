@@ -4,17 +4,25 @@ import Link from 'next/link'
 import Breadcrumbs from '@/components/Breadcrumbs'
 import { generateCollectionPageSchema } from '@/lib/schema'
 import { bilingualAlternates } from '@/lib/locales'
+import { getPostBySlug } from '@/lib/posts'
 
 const BASE_URL = 'https://camsavant.com'
 const DESCRIPTION =
-  '彰化・南投・台中・雲林地區骨科、腫瘤科、心血管手術術後復健計畫，涵蓋ACL重建、旋轉肌袖修復、頭頸癌、肺癌、CABG術後心肺復健。'
+  '骨科、癌症與心血管手術的術前準備及術後復健衛教，協助患者了解復健科評估、物理治療訓練與返家活動。'
 
 export const metadata: Metadata = {
-  title: '術前・術後復健',
+  title: '手術復健',
   description: DESCRIPTION,
   alternates: bilingualAlternates('/perioperative-rehab'),
   robots: { index: false, follow: false },
 }
+
+const preoperativeSlugs = [
+  'joint-replacement-preop-eras',
+  'lung-cancer-preop-eras',
+  'colorectal-cancer-eras-prehab',
+  'cabg-eras-prehab',
+]
 
 // ── Condition data ──────────────────────────────────────────────────────────
 
@@ -188,6 +196,11 @@ const ACCENT: Record<string, string> = {
 // ── Page ───────────────────────────────────────────────────────────────────
 
 export default function PerioperativeRehabPage() {
+  const preoperativeGuides = preoperativeSlugs.flatMap((slug) => {
+    const post = getPostBySlug(slug)
+    return post?.frontmatter.category === 'perioperative-rehab' ? [post] : []
+  })
+
   return (
     <>
       <script
@@ -195,7 +208,7 @@ export default function PerioperativeRehabPage() {
         dangerouslySetInnerHTML={{
           __html: safeJsonLd(
             generateCollectionPageSchema({
-              name: '術前・術後復健',
+              name: '手術復健',
               description: DESCRIPTION,
               url: `${BASE_URL}/perioperative-rehab`,
               specialty: 'PhysicalMedicineAndRehabilitation',
@@ -210,7 +223,7 @@ export default function PerioperativeRehabPage() {
         <Breadcrumbs
           items={[
             { label: '首頁', href: '/' },
-            { label: '術後復健' },
+            { label: '手術復健' },
           ]}
         />
       </div>
@@ -222,11 +235,11 @@ export default function PerioperativeRehabPage() {
             Perioperative Rehabilitation
           </span>
           <h1 className="mt-3 text-4xl md:text-5xl font-bold tracking-tight">
-            術前・術後復健專區
+            手術復健
           </h1>
           <p className="mt-5 max-w-2xl mx-auto text-base md:text-lg text-neutral-500 leading-relaxed">
-            從手術前體能預備到術後各階段功能恢復，
-            CAM Savant 醫療團隊提供骨科、腫瘤科與心血管手術的個別化復健計畫。
+            從術前的體能與日常動作準備，到術後下床活動與功能恢復，
+            依手術類型查閱復健科與物理治療衛教。
           </p>
           <div className="mt-8 h-px w-12 bg-neutral-700 mx-auto" />
         </div>
@@ -234,6 +247,30 @@ export default function PerioperativeRehabPage() {
 
       {/* ── Categories ── */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20 space-y-16">
+        {preoperativeGuides.length > 0 && (
+          <section aria-labelledby="preoperative-guides">
+            <h2 id="preoperative-guides" className="text-2xl font-bold text-neutral-950">術前 ERAS 復健</h2>
+            <p className="mt-2 text-sm leading-relaxed text-neutral-600">
+              從預定的手術找出門診可以評估的項目、適合先練的動作，以及術後活動要交接的事項。
+            </p>
+            <div className="h-px bg-neutral-200 my-6" />
+            <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              {preoperativeGuides.map(({ slug, frontmatter }) => (
+                <li key={slug} className="bg-white rounded-2xl shadow-sm p-6">
+                  <h3 className="text-lg font-bold leading-snug text-neutral-900">
+                    <Link
+                      href={`/perioperative-rehab/${slug}`}
+                      className="underline decoration-neutral-300 underline-offset-4 hover:decoration-neutral-900"
+                    >
+                      {frontmatter.title}
+                    </Link>
+                  </h3>
+                  <p className="mt-3 text-sm leading-relaxed text-neutral-600">{frontmatter.excerpt}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         {categories.map((cat) => (
           <section key={cat.id}>
 
@@ -303,8 +340,7 @@ export default function PerioperativeRehabPage() {
       {/* ── Disclaimer ── */}
       <div className="max-w-2xl mx-auto px-4 pb-16 text-center">
         <p className="text-xs text-neutral-500 leading-relaxed">
-          本頁內容僅供醫療專業人員學習參考，不構成個別診療建議。
-          實際復健計畫須由主責醫師依個別病況評估後制定。
+          本專區供就診患者與家屬參考。請與手術及復健團隊確認適合自己的活動與訓練方式。
         </p>
       </div>
 

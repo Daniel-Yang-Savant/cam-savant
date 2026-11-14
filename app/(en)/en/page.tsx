@@ -45,7 +45,7 @@ export default function EnglishHomePage() {
               Clinic information
             </Link>
             <Link href="/en/perioperative-rehab" className="rounded-full border border-neutral-300 dark:border-neutral-600 px-6 py-3 text-sm font-semibold text-neutral-700 dark:text-neutral-200 hover:border-neutral-950 dark:hover:border-neutral-100 transition-colors">
-              Postoperative guides
+              Perioperative rehabilitation guides
             </Link>
           </div>
         </div>

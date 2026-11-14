@@ -61,7 +61,7 @@ export default async function EnglishPerioperativeArticlePage({ params }: Props)
           <nav className="mb-6 text-xs text-neutral-500 dark:text-neutral-400">
             <Link href="/en" className="hover:text-neutral-950 dark:hover:text-neutral-100">Home</Link>
             <span className="mx-2">/</span>
-            <Link href="/en/perioperative-rehab" className="hover:text-neutral-950 dark:hover:text-neutral-100">Postoperative Rehabilitation</Link>
+            <Link href="/en/perioperative-rehab" className="hover:text-neutral-950 dark:hover:text-neutral-100">Perioperative Rehabilitation</Link>
             <span className="mx-2">/</span>
             <span>{frontmatter.title}</span>
           </nav>
@@ -97,7 +97,7 @@ export default async function EnglishPerioperativeArticlePage({ params }: Props)
               <Link href="/en/locations" className="mt-4 inline-flex text-sm font-semibold text-accent-700 dark:text-accent-400 hover:underline">Clinic information →</Link>
             </div>
 
-            <div className="mt-10 pt-6 border-t border-neutral-100 dark:border-neutral-700"><Link href="/en/perioperative-rehab" className="text-sm text-neutral-500 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-neutral-100">← All postoperative guides</Link></div>
+            <div className="mt-10 pt-6 border-t border-neutral-100 dark:border-neutral-700"><Link href="/en/perioperative-rehab" className="text-sm text-neutral-500 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-neutral-100">← All perioperative guides</Link></div>
           </article>
         </div>
         <aside className="hidden lg:block w-56 flex-shrink-0"><div className="sticky top-24"><TableOfContents locale="en" /></div></aside>

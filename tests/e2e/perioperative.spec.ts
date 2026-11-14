@@ -4,7 +4,7 @@ test('patient access unlocks the postoperative gallery and each image keeps its 
   const articlePath = '/perioperative-rehab/tkr-rehab'
   await page.goto(articlePath)
   await expect(page).toHaveURL('/perioperative-rehab/locked')
-  await expect(page.getByRole('heading', { name: '此頁面僅供就診患者閱覽' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '手術復健專區僅供就診患者閱覽' })).toBeVisible()
 
   const grant = new URLSearchParams({ token: patientAccessCode })
   await page.goto(`/perioperative-rehab/access?${grant}`)

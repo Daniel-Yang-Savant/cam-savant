@@ -108,7 +108,7 @@ export default function AdminPeriopQrButton({ locale = 'zh' }: { locale?: 'zh' |
         type="button"
         onClick={openQrDialog}
         className="fixed bottom-6 left-6 z-50 flex items-center gap-2 rounded-full bg-amber-500 px-4 py-3 text-sm font-bold text-neutral-950 shadow-lg transition-all hover:scale-105 hover:bg-amber-400"
-        aria-label={locale === 'en' ? 'Generate patient QR code for English postoperative guides' : '產生術後復健病患 QR Code'}
+        aria-label={locale === 'en' ? 'Generate patient QR code for English rehabilitation guides' : '產生手術復健病患 QR Code'}
       >
         <span aria-hidden="true">▦</span>
         {locale === 'en' ? 'Patient QR' : '病患 QR'}
@@ -137,7 +137,7 @@ export default function AdminPeriopQrButton({ locale = 'zh' }: { locale?: 'zh' |
                   id="periop-qr-title"
                   className="mt-1 text-xl font-bold text-neutral-950 dark:text-neutral-100"
                 >
-                  {locale === 'en' ? 'Postoperative Guide QR' : '術後復健病患 QR'}
+                  {locale === 'en' ? 'Perioperative Rehab QR' : '手術復健病患 QR'}
                 </h2>
               </div>
               <button
@@ -152,8 +152,8 @@ export default function AdminPeriopQrButton({ locale = 'zh' }: { locale?: 'zh' |
 
             <p className="mt-3 text-left text-sm leading-relaxed text-neutral-500 dark:text-neutral-400">
               {locale === 'en'
-                ? 'Ask the patient to scan before the countdown ends. This device can access the English postoperative guides for 30 days after authorization.'
-                : '請病患在倒數結束前掃描。完成授權後，這台裝置可閱讀術後復健內容 30 天。'}
+                ? 'Ask the patient to scan before the countdown ends. This device can access the English rehabilitation guides for 30 days after authorization.'
+                : '請病患在倒數結束前掃描。完成授權後，這台裝置可閱讀手術復健內容 30 天。'}
             </p>
 
             <div className="mt-6 flex min-h-64 items-center justify-center rounded-2xl bg-neutral-100 p-5 dark:bg-neutral-800">
@@ -183,7 +183,7 @@ export default function AdminPeriopQrButton({ locale = 'zh' }: { locale?: 'zh' |
                     fgColor="#111111"
                     level="M"
                     marginSize={2}
-                    title={locale === 'en' ? 'English postoperative guide access QR code' : '術後復健病患授權 QR Code'}
+                    title={locale === 'en' ? 'English rehabilitation guide access QR code' : '手術復健病患授權 QR Code'}
                   />
                 </div>
               )}

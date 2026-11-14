@@ -9,7 +9,7 @@ export default function Footer({ locale = 'zh' }: { locale?: Lang }) {
     ? [
         ['/en/about', 'Medical Team'],
         ['/en/locations', 'Clinic Information'],
-        ['/en/perioperative-rehab', 'Postoperative Rehabilitation'],
+        ['/en/perioperative-rehab', 'Perioperative Rehabilitation'],
       ]
     : [
         ['/sports-medicine', '運動醫學'],

@@ -15,7 +15,7 @@ export const translations = {
     navFunctionalMedicine: '功能醫學',
     navWeeklyPicks: '每月論文精選',
     navFsm: 'FSM',
-    navPerioperativeRehab: '術後復健',
+    navPerioperativeRehab: '手術復健',
     navContact: '看診資訊',
     consultTitle: '有問題想諮詢？',
     consultDesc:

@@ -4,7 +4,7 @@ import { getAllEnglishPosts } from '@/lib/english-posts'
 import { englishAlternates } from '@/lib/locales'
 
 export const metadata: Metadata = {
-  title: 'Postoperative Rehabilitation Guides',
+  title: 'Perioperative Rehabilitation Guides',
   description:
     'Physician-reviewed English rehabilitation guides for orthopedic, cancer, spine, and cardiovascular surgery patients.',
   alternates: englishAlternates('/perioperative-rehab'),
@@ -58,13 +58,13 @@ export default function EnglishPerioperativeRehabPage() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 text-xs text-neutral-500 dark:text-neutral-400">
         <Link href="/en" className="hover:text-neutral-950 dark:hover:text-neutral-100">Home</Link>
         <span className="mx-2">/</span>
-        <span>Postoperative Rehabilitation</span>
+        <span>Perioperative Rehabilitation</span>
       </div>
 
       <section className="bg-neutral-950 text-white mt-4">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-28 text-center">
           <span className="text-xs font-semibold tracking-[0.2em] uppercase text-neutral-500">Patient Education</span>
-          <h1 className="mt-3 text-4xl md:text-5xl font-bold tracking-tight">Postoperative Rehabilitation Guides</h1>
+          <h1 className="mt-3 text-4xl md:text-5xl font-bold tracking-tight">Perioperative Rehabilitation Guides</h1>
           <p className="mt-5 max-w-2xl mx-auto text-base md:text-lg text-neutral-400 leading-relaxed">
             Twenty English guides covering recovery after orthopedic, spine, cancer, and cardiovascular procedures. Follow the instructions from your own surgeon and rehabilitation team whenever they differ from these general guides.
           </p>
