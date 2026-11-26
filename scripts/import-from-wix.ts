@@ -11,6 +11,7 @@ import * as fs from 'fs'
 import * as path from 'path'
 import * as readline from 'readline'
 import { checkArticleBeforePublish } from './publish-git'
+import { parseArticleFrontmatter } from '../lib/safe-frontmatter'
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
@@ -152,6 +153,7 @@ ${content.trim()}
     }
   }
 
+  parseArticleFrontmatter(mdx)
   fs.writeFileSync(outputPath, mdx, 'utf8')
   console.log(`\n✅ 已建立文章：content/posts/${slug}.mdx`)
   console.log(`   標題：${title}`)

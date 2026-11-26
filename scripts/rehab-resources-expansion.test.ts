@@ -11,6 +11,7 @@ import { COUNTY_RESOURCE_PAGES, countyResourceTitle } from '../lib/rehab-resourc
 import { PREREQUISITE_HEALTH_RESOURCES } from '../lib/rehab-resources/prerequisites-health'
 import { PREREQUISITE_INSURANCE_RESOURCES } from '../lib/rehab-resources/prerequisites-insurance'
 import { resourceReportUrl } from '../lib/rehab-resources/report'
+import { resourceFreshness } from '../lib/rehab-resources/freshness'
 import { LINE_ID } from '../lib/site'
 import ResourceDetails from '../components/rehab-resources/ResourceDetails'
 import ResourceService from '../components/rehab-resources/ResourceService'
@@ -135,21 +136,33 @@ test('all four county routes deliver crawlable service content and an ItemList m
   assert.deepEqual(generateStaticParams().map((item) => item.county).sort(), COUNTY_RESOURCE_PAGES.map((item) => item.slug).sort())
   assert.equal(COUNTY_RESOURCE_PAGES.length, 4)
   const sitemapEntries = sitemap()
+  const today = taipeiDate()
   for (const county of COUNTY_RESOURCE_PAGES) {
     const canonical = `/rehab-resources/${county.slug}`
     const fullUrl = `https://camsavant.com${canonical}`
     const props = { params: Promise.resolve({ county: county.slug }) }
     const html = renderToStaticMarkup(await CountyPage(props))
     const body = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '')
-    const resources = visibleResources(REHAB_RESOURCES.filter((resource) => resource.regions.includes(county.region)), taipeiDate())
-    const providers = groupResourceProviders(resources)
+    const resources = visibleResources(REHAB_RESOURCES.filter((resource) => resource.regions.includes(county.region)), today)
+    const providers = groupResourceProviders([...resources].sort((left, right) => Number(resourceFreshness(right, today).level === 'full') - Number(resourceFreshness(left, today).level === 'full')))
     assert.ok(providers.length > 0, county.slug)
     const articleIds = [...body.matchAll(/<article\b[^>]*\bid="([^"]+)"/g)].map((match) => match[1])
     assert.equal(articleIds.length, providers.length, county.slug)
     assert.equal(new Set(articleIds).size, articleIds.length)
     for (const resource of resources) {
-      includesText(body, resource.title, `${county.slug}: ${resource.id} title must be server-rendered`)
-      includesText(body, RESOURCE_GUIDES[resource.id].help, `${county.slug}: ${resource.id} help must be server-rendered`)
+      const freshness = resourceFreshness(resource, today)
+      const contactMarker = `data-resource-contact="${resource.id}"`
+      if (freshness.level === 'contact-only') {
+        assert.ok(body.includes(contactMarker), `${county.slug}: ${resource.id} must render only its contact view`)
+        includesText(body, resource.contact.name, `${county.slug}: ${resource.id} contact must be server-rendered`)
+        includesText(body, freshness.notice, `${county.slug}: ${resource.id} freshness notice must be server-rendered`)
+        if (freshness.contactUrl) assert.ok(body.includes(`href="${escapeHtml(freshness.contactUrl)}"`), `${county.slug}: ${resource.id} official contact link must be server-rendered`)
+      } else {
+        assert.equal(freshness.level, 'full', `${county.slug}: ${resource.id} must be publishable`)
+        assert.ok(!body.includes(contactMarker), `${county.slug}: ${resource.id} must keep its full content`)
+        includesText(body, resource.title, `${county.slug}: ${resource.id} title must be server-rendered`)
+        includesText(body, RESOURCE_GUIDES[resource.id].help, `${county.slug}: ${resource.id} help must be server-rendered`)
+      }
     }
     const schemas = [...html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map((match) => JSON.parse(match[1]) as CollectionSchema)
     const collection = schemas.find((schema) => schema['@type'] === 'CollectionPage')

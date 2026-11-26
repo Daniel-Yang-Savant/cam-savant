@@ -18,6 +18,7 @@ import * as path from 'path'
 import * as readline from 'readline'
 import * as dotenv from 'dotenv'
 import { checkArticleBeforePublish } from './publish-git'
+import { parseArticleFrontmatter } from '../lib/safe-frontmatter'
 
 // 載入環境變數（.env 優先，.env.local 可覆蓋）
 dotenv.config({ path: path.resolve(process.cwd(), '.env') })
@@ -259,6 +260,7 @@ ${article.content}
 `
 
   const filePath = path.join(process.cwd(), 'content', 'posts', `${article.slug}.mdx`)
+  parseArticleFrontmatter(mdx)
   fs.writeFileSync(filePath, mdx, 'utf8')
   return filePath
 }

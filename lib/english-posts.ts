@@ -1,6 +1,6 @@
 import fs from 'fs'
 import path from 'path'
-import matter from 'gray-matter'
+import { parseArticleFrontmatter } from './safe-frontmatter'
 import { z } from 'zod'
 import { contentReviewFields, validateContentReview } from './content-review'
 import { AUTHORS } from './authors'
@@ -32,7 +32,7 @@ export type EnglishPost = {
 function readEnglishPost(fileName: string): EnglishPost {
   const slug = fileName.replace(/\.mdx?$/, '')
   const fileContents = fs.readFileSync(path.join(englishPostsDirectory, fileName), 'utf8')
-  const { data, content } = matter(fileContents)
+  const { data, content } = parseArticleFrontmatter(fileContents)
   const result = EnglishPostFrontmatterSchema.safeParse(data)
 
   if (!result.success) {

@@ -132,6 +132,9 @@ async function apiHandler({ kvResponses, method = 'GET', body }) {
     applyPagesRateLimit: async () => true, Buffer, TextEncoder, URL, crypto: webcrypto, console: { error() {} },
     process: { env: { NODE_ENV: 'production', SESSION_SECRET: secret, AUTHORIZED_EMAILS: 'audit@example.invalid', KV_REST_API_URL: 'https://synthetic.invalid', KV_REST_API_TOKEN: 'fake-kv-token' } },
     fetch: async (url, options = {}) => {
+      if (decodeURIComponent(new URL(url).pathname.split('/').at(-1)) === 'fsm_membership_state:v1:audit@example.invalid') {
+        return jsonResponse({ result: null });
+      }
       calls.push({ url, options })
       const next = kvResponses.shift()
       if (next instanceof Error) throw next

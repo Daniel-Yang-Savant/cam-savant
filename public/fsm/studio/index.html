@@ -3645,13 +3645,13 @@ function renderProtocolsView() {
         const aZh = FREQ_ZH_A[ns.freq_a] || '';
         const bZh = FREQ_ZH_B[ns.freq_b] || '';
         return '<tr><td style="color:#666;font-size:11px">' + (si+1) + '</td>' +
-          '<td><b>' + ns.freq_a + '</b><br><span style="font-size:10px;color:#555">' + (aZh||aName) + '</span></td>' +
-          '<td><b>' + ns.freq_b + '</b><br><span style="font-size:10px;color:#555">' + (bZh||bName) + '</span></td>' +
-          '<td>' + ns.polarity + '</td><td>' + ns.wave + '</td><td>' + ns.duration + ' min</td></tr>';
+          '<td><b>' + escapeHtml(ns.freq_a) + '</b><br><span style="font-size:10px;color:#555">' + escapeHtml(aZh||aName) + '</span></td>' +
+          '<td><b>' + escapeHtml(ns.freq_b) + '</b><br><span style="font-size:10px;color:#555">' + escapeHtml(bZh||bName) + '</span></td>' +
+          '<td>' + escapeHtml(ns.polarity) + '</td><td>' + escapeHtml(ns.wave) + '</td><td>' + escapeHtml(ns.duration) + ' min</td></tr>';
       }).join('');
       return '<div style="margin-bottom:24px;page-break-inside:avoid">' +
-        '<h2 style="font-size:14px;margin-bottom:4px;border-bottom:1px solid #ddd;padding-bottom:4px">' + (i+1) + '. ' + name + '</h2>' +
-        (indication ? '<p style="font-size:11px;color:#666;margin-bottom:8px">' + indication + '</p>' : '') +
+        '<h2 style="font-size:14px;margin-bottom:4px;border-bottom:1px solid #ddd;padding-bottom:4px">' + (i+1) + '. ' + escapeHtml(name) + '</h2>' +
+        (indication ? '<p style="font-size:11px;color:#666;margin-bottom:8px">' + escapeHtml(indication) + '</p>' : '') +
         '<table style="width:100%;border-collapse:collapse;font-size:12px">' +
         '<thead><tr style="background:#f5f5f5"><th style="padding:4px 8px;text-align:left">步驟</th><th>CH A</th><th>CH B</th><th>極性</th><th>波形</th><th>時長</th></tr></thead>' +
         '<tbody>' + stepRows + '</tbody></table></div>';

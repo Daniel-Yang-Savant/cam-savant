@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { checkArticleBeforePublish } from './publish-git';
+import { parseArticleFrontmatter } from '../lib/safe-frontmatter';
 
 const TOPICS_PATH = path.join(__dirname, 'topics.json');
 const READY_DIR   = path.join(__dirname, '../drafts/ready');
@@ -16,7 +17,9 @@ const source = path.join(READY_DIR, `${slug}.mdx`);
 const dest   = path.join(POSTS_DIR, `${slug}.mdx`);
 
 if (fs.existsSync(source)) {
-  fs.copyFileSync(source, dest);
+  const draft = fs.readFileSync(source, 'utf8');
+  parseArticleFrontmatter(draft);
+  fs.writeFileSync(dest, draft, 'utf8');
 
   try {
     const publish = checkArticleBeforePublish(dest);

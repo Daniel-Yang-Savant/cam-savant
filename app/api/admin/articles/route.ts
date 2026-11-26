@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import fs from 'fs'
 import path from 'path'
-import matter from 'gray-matter'
+import { parseArticleFrontmatter } from '@/lib/safe-frontmatter'
 
 const postsDirectory = path.join(process.cwd(), 'content', 'posts')
 
@@ -22,7 +22,7 @@ export function GET() {
 
     let frontmatter: Record<string, unknown> = {}
     try {
-      const { data } = matter(raw)
+      const { data } = parseArticleFrontmatter(raw)
       frontmatter = data
     } catch {
       // malformed frontmatter — still include the file

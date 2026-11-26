@@ -129,6 +129,13 @@ test('Pages helper returns correct denial status and does not expose bucket iden
   assert.equal(response.statusCode, 503)
 })
 
+// Load the actual parser with its real dependency in the same realm, so its
+// plain-object checks exercise the production behavior rather than a stub.
+const safeFrontmatter = {}
+const frontmatterSource = fs.readFileSync(new URL('../lib/safe-frontmatter.ts', import.meta.url), 'utf8')
+const frontmatterModule = ts.transpileModule(frontmatterSource, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true } }).outputText
+vm.runInThisContext(`(function(require, exports) { ${frontmatterModule}\n })`)(require, safeFrontmatter)
+
 function routeHarness(file, settings) {
   const h = harness(settings), writes = { files: 0, upstream: 0 }
   const shared = h.run('({checkRateLimit,getClientIp,isAllowedWriteOrigin,rateLimitError})')
@@ -138,6 +145,7 @@ function routeHarness(file, settings) {
     require(name) {
       if (name === 'next/server') return { NextResponse }
       if (name === '@/lib/rate-limit') return shared
+      if (name === '@/lib/safe-frontmatter') return safeFrontmatter
       if (name === '@/lib/admin-auth') return { ADMIN_COOKIE_NAME: 'admin_token', ADMIN_SESSION_MAX_AGE_SECONDS: 21600, createAdminSession: async () => 'synthetic-signed-session' }
       if (name === '@/lib/periop-auth') return { getPeriopSigningSecret: () => 'synthetic-private-key', createPeriopQrGrant: async () => ({ grant: 'synthetic-grant', expiresAt: Date.now() / 1000 + 600 }) }
       if (name === 'fs') return fsStub

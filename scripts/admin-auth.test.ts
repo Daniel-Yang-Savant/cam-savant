@@ -201,4 +201,32 @@ describe('article file boundaries', { concurrency: false }, () => {
     assert.equal(fs.existsSync(path.join(fixtureDirectory, 'missing.md')), false)
     assert.equal((await putArticle(putRequest(null), params('new'))).status, 400)
   })
+
+  test('unsafe or malformed metadata is rejected before replacing or creating article files', async () => {
+    const marker = '__camAdminFrontmatterSecurityMarker'
+    const existingPath = path.join(postsDirectory, 'existing.mdx')
+    const original = fs.readFileSync(existingPath, 'utf8')
+    assert.equal(Reflect.has(globalThis, marker), false)
+    try {
+      for (const content of [
+        `---js\n({ title: "Unsafe", marker: (globalThis.${marker} = true) })\n---\nBody`,
+        `\uFEFF--- JavaScript \r\n({ marker: (globalThis.${marker} = true) })\r\n---\r\nBody`,
+        `\uFEFF\uFEFF---js\n({ marker: (globalThis.${marker} = true) })\n---\nBody`,
+        '\uFEFF\uFEFF---constructor\n{"title":"Unsafe engine"}\n---\nBody',
+        '---\ntitle: [unfinished\n---\nBody',
+        '---json\n[]\n---\nBody',
+      ]) {
+        assert.equal((await putArticle(putRequest({ content }), params('existing'))).status, 400)
+        assert.equal((await putArticle(putRequest({ content }), params('unsafe-new'))).status, 400)
+        assert.equal(fs.readFileSync(existingPath, 'utf8'), original)
+        assert.equal(fs.existsSync(path.join(postsDirectory, 'unsafe-new.mdx')), false)
+        assert.equal(Reflect.has(globalThis, marker), false)
+      }
+      const valid = '---json\n{"title":"Valid JSON metadata"}\n---\nSafe body'
+      assert.equal((await putArticle(putRequest({ content: valid }), params('safe-json'))).status, 200)
+      assert.equal(fs.readFileSync(path.join(postsDirectory, 'safe-json.mdx'), 'utf8'), valid)
+    } finally {
+      Reflect.deleteProperty(globalThis, marker)
+    }
+  })
 })

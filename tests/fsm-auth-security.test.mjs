@@ -21,13 +21,16 @@ function token(payload = { email: member, exp: now + 60_000 }, signingSecret = s
   return encoded + '.' + createHmac('sha256', signingSecret).update('fsm-cookie-session:v2:' + encoded).digest('base64url')
 }
 
-function harness(route, { env: overrides = {}, approved = [], google = {}, membershipUnavailable = false } = {}) {
+function harness(route, { env: overrides = {}, approved = [], google = {}, membershipUnavailable = false, sharedStore, clock = { now } } = {}) {
   const env = { NODE_ENV: 'production', SESSION_SECRET: secret, GOOGLE_CLIENT_ID: 'synthetic-client', AUTHORIZED_EMAILS: `${member},${admin}`, KV_REST_API_URL: 'https://synthetic-kv.invalid', KV_REST_API_TOKEN: 'synthetic-kv-token', ...overrides }
-  const store = new Map([['approved_emails', approved], ['pending_list', []], ['reference_protocols_v3', [protocol]]])
+  const store = sharedStore || new Map([['approved_emails', approved], ['pending_list', []], ['reference_protocols_v3', [protocol]]])
   const calls = []
+  const faults = new Map()
+  let beforeEval
+  const rawValue = key => store.has(key) ? JSON.stringify(store.get(key)) : null
   const context = vm.createContext({
     applyPagesRateLimit: async () => true, Buffer, TextEncoder, URL, createHash, crypto: webcrypto, console: { error() {} },
-    Date: class extends Date { static now() { return now } }, process: { env },
+    Date: class extends Date { static now() { return clock.now } }, process: { env },
     MB_REFERENCE: [protocol], COURSE_REFERENCE: [], FREQUENCY_GROUPS: [], STUDIO_GUIDE: { zh: { title: '說明' }, en: { title: 'Guide' } },
     fetch: async (url, options = {}) => {
       calls.push({ url, method: options.method || 'GET' })
@@ -35,7 +38,26 @@ function harness(route, { env: overrides = {}, approved = [], google = {}, membe
       if (parsed.hostname === 'oauth2.googleapis.com') return { ok: true, json: async () => ({ aud: env.GOOGLE_CLIENT_ID, iss: 'https://accounts.google.com', exp: String(now / 1000 + 3600), email: member, email_verified: 'true', name: 'Synthetic member', ...google }) }
       assert.equal(parsed.hostname, 'synthetic-kv.invalid', 'never contact a real service')
       const key = decodeURIComponent(parsed.pathname.split('/').at(-1))
-      if (key === 'approved_emails' && membershipUnavailable) throw new Error('Synthetic membership outage')
+      if ((key === 'approved_emails' || key.startsWith('fsm_membership_state:')) && membershipUnavailable) throw new Error('Synthetic membership outage')
+      const fault = faults.get(key)
+      if (fault instanceof Error) throw fault
+      if (fault) return fault
+      if (parsed.pathname === '/' && options.method === 'POST') {
+        const command = JSON.parse(options.body)
+        assert.equal(command[0], 'EVAL')
+        assert.match(command[1], /redis.call\('MSET', unpack\(updates\)\)/)
+        const count = Number(command[2])
+        assert.equal(command.length, 3 + count * 3)
+        const keys = command.slice(3, 3 + count)
+        const expected = command.slice(3 + count, 3 + count * 2)
+        const updates = command.slice(3 + count * 2)
+        if (beforeEval) beforeEval()
+        const matches = keys.every((key, index) => expected[index] === (rawValue(key) === null ? '0' : `1${rawValue(key)}`))
+        if (!matches) return { ok: true, json: async () => ({ result: 0 }) }
+        const values = updates.map(value => JSON.parse(value))
+        keys.forEach((key, index) => store.set(key, values[index]))
+        return { ok: true, json: async () => ({ result: 1 }) }
+      }
       if (options.method === 'POST') {
         store.set(key, JSON.parse(JSON.parse(options.body)))
         return { ok: true, json: async () => ({ result: 'OK' }) }
@@ -49,7 +71,8 @@ function harness(route, { env: overrides = {}, approved = [], google = {}, membe
     .replace(/^import .+;\r?$/gm, '').replace('export default async function handler', 'async function handler').replace('export default function handler', 'function handler')
   vm.runInContext(source, context)
   return {
-    env, store, calls, context,
+    env, store, calls, context, faults, clock,
+    beforeEval(callback) { beforeEval = callback },
     async request({ method = route === 'protected-data' || route === 'auth' || route === 'fsm-auth-callback' ? 'POST' : 'GET', bearer = token(), body = route === 'auth' ? { credential } : {}, cookies = {}, headers: overrides = {} } = {}) {
       const response = { status: 200, headers: {}, body: undefined }
       let account
@@ -121,6 +144,140 @@ test('revoking approved membership immediately blocks existing sessions on every
   }
 })
 
+test('revocation overrides environment grants on every protected API and remains effective after reapproval for old cookies', async () => {
+  const other = 'unrelated@example.invalid'
+  const approvals = harness('pending-users', { approved: [member, other] })
+  const adminToken = token({ email: admin, exp: now + maxAge })
+  const oldMemberToken = token({ email: member, exp: now + maxAge })
+  const update = action => approvals.request({ method: 'POST', bearer: adminToken, body: { action, email: member } })
+  const listing = await approvals.request({ bearer: adminToken })
+  assert.ok(listing.body.approved.includes(admin), 'environment-only members are visible to the administrator')
+  assert.ok(listing.body.approved.includes(member))
+
+  assert.equal((await update('revoke')).body.action, 'revoked')
+  assert.deepEqual(approvals.store.get('approved_emails'), [other])
+  const stateKey = `fsm_membership_state:v1:${member}`
+  assert.deepEqual(approvals.store.get(stateKey), { v: 1, revoked: true, revokedAt: now })
+  const revokedListing = await approvals.request({ bearer: adminToken })
+  assert.equal(revokedListing.body.approved.includes(member), false)
+  assert.deepEqual(revokedListing.body.environment_memberships.find(entry => entry.email === member), { email: member, revoked: true })
+
+  for (const route of [...protectedRoutes, 'fsm-session']) {
+    const h = harness(route, { sharedStore: approvals.store, clock: approvals.clock })
+    const response = await h.request({ bearer: oldMemberToken, body: { resource: 'guide' } })
+    assert.equal(response.status, 403, route)
+    assert.equal(h.calls.some(call => call.method === 'POST'), false, 'revoked identities cannot write application data')
+  }
+  const deniedLogin = harness('auth', { sharedStore: approvals.store, clock: approvals.clock })
+  assert.equal((await deniedLogin.request()).status, 403)
+  assert.equal(deniedLogin.calls.some(call => call.url.includes('/set/') && call.url.includes('approved')), false)
+  await new Promise(resolve => setImmediate(resolve))
+
+  approvals.clock.now += 1000
+  assert.equal((await update('approve')).body.action, 'approved')
+  assert.deepEqual(approvals.store.get('approved_emails'), [other, member])
+  assert.deepEqual(approvals.store.get(stateKey), { v: 1, revoked: false, revokedAt: now })
+  for (const route of [...protectedRoutes, 'fsm-session']) {
+    const h = harness(route, { sharedStore: approvals.store, clock: approvals.clock })
+    const old = await h.request({ bearer: oldMemberToken, body: { resource: 'guide' } })
+    assert.equal(old.status, 401, route)
+    assert.equal(old.body.code, 'session_revoked')
+  }
+  const login = harness('auth', { sharedStore: approvals.store, clock: approvals.clock })
+  const signedIn = await login.request()
+  assert.equal(signedIn.status, 200)
+  const newCookie = signedIn.headers['set-cookie'].split(';')[0].split('=')[1]
+  const restore = harness('fsm-session', { sharedStore: approvals.store, clock: approvals.clock })
+  assert.equal((await restore.request({ bearer: newCookie })).status, 200, 'a new sign-in is permitted after explicit reapproval')
+})
+
+test('environment members also fail closed on unavailable or corrupt revocation state', async () => {
+  const stateKey = `fsm_membership_state:v1:${member}`
+  for (const fault of [
+    new Error('Synthetic outage'),
+    { ok: false, json: async () => ({}) },
+    { ok: true, json: async () => ({ error: 'Synthetic KV error', result: null }) },
+    { ok: true, json: async () => ({}) },
+    { ok: true, json: async () => ({ result: 'not-json' }) },
+    { ok: true, json: async () => ({ result: 'null' }) },
+    { ok: true, json: async () => ({ result: JSON.stringify({ v: 1, revoked: false, revokedAt: '0' }) }) },
+  ]) {
+    const h = harness('fsm-session')
+    h.faults.set(stateKey, fault)
+    assert.equal((await h.request()).status, 503)
+  }
+  for (const env of [{ KV_REST_API_URL: undefined }, { KV_REST_API_TOKEN: undefined }]) {
+    assert.equal((await harness('fsm-session', { env }).request()).status, 503)
+  }
+})
+
+test('admin storage failures never masquerade as empty lists or overwrite unrelated membership', async () => {
+  const adminToken = token({ email: admin, exp: now + maxAge })
+  for (const key of ['approved_emails', 'pending_list', `fsm_membership_state:v1:${member}`]) {
+    for (const fault of [
+      new Error('Synthetic unavailable read'),
+      { ok: false, json: async () => ({}) },
+      { ok: true, json: async () => ({}) },
+      { ok: true, json: async () => ({ error: 'Storage error', result: null }) },
+      { ok: true, json: async () => ({ result: 'not-json' }) },
+      { ok: true, json: async () => ({ result: '{}' }) },
+    ]) {
+      const h = harness('pending-users', { approved: [member, 'other@example.invalid'] })
+      const before = JSON.stringify([...h.store])
+      h.faults.set(key, fault)
+      assert.equal((await h.request({ bearer: adminToken })).status, 503, key)
+      for (const action of ['revoke', 'approve']) {
+        assert.equal((await h.request({ method: 'POST', bearer: adminToken, body: { action, email: member } })).status, 503, `${key} ${action}`)
+      }
+      assert.equal(JSON.stringify([...h.store]), before)
+      assert.equal(h.calls.some(call => call.method === 'POST'), false)
+    }
+  }
+})
+
+test('atomic membership changes require acknowledgement and retry conflicts without dropping another update', async () => {
+  const adminToken = token({ email: admin, exp: now + maxAge })
+  for (const fault of [
+    new Error('Synthetic write unavailable'),
+    { ok: false, json: async () => ({}) },
+    { ok: true, json: async () => ({ error: 'Synthetic write error', result: 1 }) },
+    { ok: true, json: async () => ({ result: 'OK' }) },
+    { ok: true, json: async () => ({}) },
+    { ok: true, json: async () => ({ result: 0 }) },
+  ]) {
+    const h = harness('pending-users', { approved: [member] })
+    const before = JSON.stringify([...h.store])
+    h.faults.set('', fault)
+    const response = await h.request({ method: 'POST', bearer: adminToken, body: { action: 'revoke', email: member } })
+    assert.equal(response.status, 503)
+    assert.equal(JSON.stringify([...h.store]), before)
+  }
+  const h = harness('pending-users', { approved: [member] })
+  h.beforeEval(() => {
+    h.store.set('approved_emails', [member, 'concurrent@example.invalid'])
+    h.beforeEval(undefined)
+  })
+  assert.equal((await h.request({ method: 'POST', bearer: adminToken, body: { action: 'revoke', email: member } })).status, 200)
+  assert.deepEqual(h.store.get('approved_emails'), ['concurrent@example.invalid'])
+  assert.equal(h.calls.filter(call => call.method === 'POST').length, 2, 'stale snapshot rejected, then retried')
+})
+
+test('rejecting a pending request does not reenable membership and the sole administrator cannot self-revoke', async () => {
+  const h = harness('pending-users', { approved: [member] })
+  const adminToken = token({ email: admin, exp: now + maxAge })
+  const stateKey = `fsm_membership_state:v1:${member}`
+  h.store.set(stateKey, { v: 1, revoked: true, revokedAt: now })
+  h.store.set('pending_list', [{ email: member }, { email: 'other@example.invalid' }])
+  assert.equal((await h.request({ method: 'POST', bearer: adminToken, body: { action: 'reject', email: member } })).status, 200)
+  assert.deepEqual(h.store.get('pending_list'), [{ email: 'other@example.invalid' }])
+  assert.deepEqual(h.store.get(stateKey), { v: 1, revoked: true, revokedAt: now })
+  const before = JSON.stringify([...h.store])
+  const response = await h.request({ method: 'POST', bearer: adminToken, body: { action: 'revoke', email: admin } })
+  assert.equal(response.status, 400)
+  assert.equal(response.body.code, 'administrator_self_revocation')
+  assert.equal(JSON.stringify([...h.store]), before)
+})
+
 test('membership outages and missing membership configuration return 503 without exposing data', async () => {
   for (const route of protectedRoutes) for (const settings of [{ membershipUnavailable: true }, { env: { KV_REST_API_URL: undefined } }]) {
     const h = harness(route, { ...settings, env: { AUTHORIZED_EMAILS: '', ...settings.env } })
@@ -138,7 +295,7 @@ test('ordinary users cannot manage approvals or overwrite shared reference proto
     const h = harness(route)
     const response = await h.request({ method: 'POST', body: { protocols: [protocol], action: 'approve', email: member } })
     assert.equal(response.status, 403)
-    assert.equal(h.calls.length, 0)
+    assert.deepEqual(h.calls.map(call => decodeURIComponent(new URL(call.url).pathname.split('/').at(-1))), [`fsm_membership_state:v1:${member}`])
   }
 })
 

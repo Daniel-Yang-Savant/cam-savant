@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import fs from 'fs'
 import path from 'path'
 import { checkRateLimit, getClientIp, isAllowedWriteOrigin, rateLimitError } from '@/lib/rate-limit'
+import { parseArticleFrontmatter } from '@/lib/safe-frontmatter'
 
 const postsDirectory = path.join(process.cwd(), 'content', 'posts')
 const allowedExtensions = new Set(['.mdx', '.md'])
@@ -94,6 +95,11 @@ export async function PUT(
   }
   if (body.ext !== undefined && (typeof body.ext !== 'string' || !allowedExtensions.has(body.ext))) {
     return NextResponse.json({ error: 'Invalid article extension' }, { status: 400 })
+  }
+  try {
+    parseArticleFrontmatter(body.content)
+  } catch {
+    return NextResponse.json({ error: 'Invalid article frontmatter. Use a YAML or JSON object.' }, { status: 400 })
   }
 
   // Determine file extension: keep existing ext or default to .mdx

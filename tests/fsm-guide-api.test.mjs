@@ -10,6 +10,7 @@ const source = apiSource.replace(/^import .+;\r?$/gm, '').replace('export defaul
 const authSource = fs.readFileSync(new URL('../lib/fsm/session-auth.js', import.meta.url), 'utf8').replace(/^import .+;\r?$/gm, '').replace(/^export /gm, '')
 const referenceSource = fs.readFileSync(new URL('../lib/fsm/reference-library.js', import.meta.url), 'utf8').replace(/^import .+;\r?$/gm, '').replace(/^export /gm, '')
 const fixtureEmail = 'member@example.invalid'
+const membershipStateKey = `fsm_membership_state:v1:${fixtureEmail}`
 const fixtureSecret = 'synthetic-guide-test-secret'
 const now = 1_800_000_000_000
 const validPayload = { v: 2, iat: now, email: fixtureEmail, exp: now + 60_000 }
@@ -37,6 +38,7 @@ function harness({ authorizedEmails = fixtureEmail, approvedEmails = [] } = {}) 
     fetch: async (url, options) => {
       const key = decodeURIComponent(new URL(url).pathname.split('/').at(-1))
       calls.push({ key, options })
+      if (key === membershipStateKey) return { ok: true, json: async () => ({ result: null }) }
       if (key === 'approved_emails') {
         if (approved instanceof Error) throw approved
         return { ok: true, json: async () => ({ result: JSON.stringify(approved) }) }
@@ -139,7 +141,7 @@ test('authorized members receive both complete guide locales without loading pro
       assert.ok(section.body.trim())
     }
   }
-  assert.equal(h.calls.length, 0)
+  assert.deepEqual(h.calls.map(call => call.key), [membershipStateKey])
   assert.equal(h.protocolTransforms, 0)
 })
 
@@ -148,14 +150,14 @@ test('KV membership is checked on every guide request and a revoked member recei
   const allowed = await h.request()
   assert.equal(allowed.status, 200)
   assert.ok(allowed.body.guide.zh && allowed.body.guide.en)
-  assert.deepEqual(h.calls.map(call => call.key), ['approved_emails'])
+  assert.deepEqual(h.calls.map(call => call.key), [membershipStateKey, 'approved_emails'])
   assert.equal(h.protocolTransforms, 0)
 
   h.setApproved([])
   const revoked = await h.request()
   assert.equal(revoked.status, 403)
   assert.equal(Object.hasOwn(revoked.body, 'guide'), false)
-  assert.deepEqual(h.calls.map(call => call.key), ['approved_emails', 'approved_emails'])
+  assert.deepEqual(h.calls.map(call => call.key), [membershipStateKey, 'approved_emails', membershipStateKey, 'approved_emails'])
   assert.equal(h.protocolTransforms, 0)
 })
 
@@ -165,7 +167,7 @@ test('unapproved membership and unavailable membership storage fail closed', asy
     const response = await h.request()
     assert.equal(response.status, approvedEmails instanceof Error ? 503 : 403)
     assert.equal(Object.hasOwn(response.body, 'guide'), false)
-    assert.deepEqual(h.calls.map(call => call.key), ['approved_emails'])
+    assert.deepEqual(h.calls.map(call => call.key), [membershipStateKey, 'approved_emails'])
     assert.equal(h.protocolTransforms, 0)
   }
 })
@@ -178,7 +180,7 @@ test('the default protected payload does not bundle the guide and retains protoc
   assert.equal(Object.hasOwn(response.body, 'guide'), false)
   assert.equal(Object.hasOwn(response.body.data, 'guide'), false)
   assert.deepEqual(response.body.data.frequency_groups, [{ id: 'synthetic-frequency-group' }])
-  assert.deepEqual(h.calls.map(call => call.key), ['reference_protocols_v3'])
+  assert.deepEqual(h.calls.map(call => call.key), [membershipStateKey, 'reference_protocols_v3'])
   assert.equal(h.protocolTransforms, 1)
 })
 

@@ -1,6 +1,6 @@
 import fs from 'fs'
 import path from 'path'
-import matter from 'gray-matter'
+import { parseArticleFrontmatter } from './safe-frontmatter'
 import { z } from 'zod'
 import { contentReviewFields, validateContentReview } from './content-review'
 import { CATEGORY_KEYS, CATEGORY_LABELS, CATEGORY_DESCRIPTIONS } from '@/lib/category'
@@ -65,7 +65,7 @@ function readPost(fileName: string): Post {
   const slug = fileName.replace(/\.mdx?$/, '')
   const fullPath = path.join(postsDirectory, fileName)
   const fileContents = fs.readFileSync(fullPath, 'utf8')
-  const { data, content } = matter(fileContents)
+  const { data, content } = parseArticleFrontmatter(fileContents)
 
   const result = PostFrontmatterSchema.safeParse(data)
   if (!result.success) {
