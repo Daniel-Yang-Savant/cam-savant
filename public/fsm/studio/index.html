@@ -564,171 +564,10 @@ details[open] .import-help summary::before { transform: rotate(90deg); }
 .import-name-row { display: flex; gap: 8px; margin-bottom: 10px; align-items: center; }
 .import-name-row input { flex: 1; }
 
-/* Readable working controls, with every main tab visible on phones. */
-html, body { font-size: 16px; }
-button, input, select, textarea { font: inherit; }
-button:focus-visible, [tabindex]:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-button:disabled { opacity: 0.55; cursor: not-allowed; }
-.tabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); overflow: visible; }
-.tab { min-width: 0; min-height: 46px; font-size: 0.875rem; letter-spacing: 0; white-space: normal; overflow-wrap: anywhere; }
-.tab.locked::after { font-size: 0.75rem; margin-left: 3px; }
-.freq-label, .control-label, .form-label, .card-title { font-size: 0.875rem; letter-spacing: 0.04em; }
-.control-label { display: block; text-transform: none; }
-.freq-name, .protocol-indication, .info-block, .modal-body, .session-name, .session-complaint, .lib-name, .warning-banner { font-size: 0.875rem; line-height: 1.6; }
-.freq-name { min-height: 2.8em; -webkit-line-clamp: 3; }
-.freq-card input.freq-input, .form-input, .form-select, .form-textarea, .search-input, .import-textarea { font-size: 1rem; min-height: 44px; }
-.audio-status, .timer-elapsed, .slider-value, .protocol-meta, .protocol-location, .step-time, .step-tags, .lib-name-zh, .run-queue-tags, .run-queue-time, .control-note { font-size: 0.8125rem; }
-.control-note { color: var(--text-dim); line-height: 1.6; margin-top: 10px; }
-.btn-seg, .subtab, .libtab, .cat-chip, .folder-chip, .btn-secondary, .btn-icon, .run-tool-btn { font-size: 0.875rem; min-height: 44px; }
-.search-bar .btn-secondary { font-size: 0.875rem !important; }
-.protocol-name, .modal-title, .run-queue-freq { font-size: 1rem; }
-.protocol-cat, .custom-badge, .protocol-library-stat span, .info-block h3, .import-help { font-size: 0.8125rem; }
-.import-preview { overflow-x: auto; }
-.import-step-table { font-size: 0.875rem; }
-.import-step-table th, .import-step-note, .import-step-warn, .import-step-err { font-size: 0.8125rem; }
-.import-step-table td, .import-step-table td div { font-size: 0.8125rem !important; }
-.protocol-sync-status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); color: var(--text-dim); font-size: 0.875rem; line-height: 1.6; }
-.protocol-sync-status[data-state="error"], .protocol-sync-status[data-state="pending"] { border-color: var(--warning); color: var(--warning); }
-.protocol-sync-status button { margin-left: auto; }
-.recent-protocols { margin: 0 0 16px; }
-.recent-protocols h2 { font-size: 0.875rem; font-weight: 600; margin-bottom: 8px; color: var(--text-dim); }
-.recent-protocol-list { display: flex; flex-wrap: wrap; gap: 8px; }
-.recent-protocol-btn { max-width: 100%; text-align: left; overflow-wrap: anywhere; }
-.user-chip { min-width: 0; }
-#userEmail { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-@media (max-width: 600px) {
-  .tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .view { padding: 12px; }
-  .header-right { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
-  #userEmail { max-width: 100px; }
-  .subtabs { flex-wrap: wrap; }
-  .subtab { flex: 1 1 90px; }
-  .run-overlay-header { flex-wrap: wrap; }
-  .modal-bg { padding: 10px; }
-  .modal { padding: 16px; max-height: 90dvh; }
-  .modal-actions { flex-wrap: wrap; }
-  .protocol-library-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .run-live-add { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .run-add-btn { grid-column: 1 / -1; }
-  .protocol-card-actions { flex-wrap: wrap; }
-}
-
-/* Studio workspace: calm hierarchy, readable numbers, and touch-first controls. */
-body { background-image: radial-gradient(ellipse at 80% 0, rgba(114,225,204,.07), transparent 55%); }
-header { padding-right: max(20px, calc((100vw - 1120px) / 2)); padding-left: max(20px, calc((100vw - 1120px) / 2)); background: rgba(12,21,24,.94); }
-.brand { color: var(--text); font-family: var(--sans); font-size: 17px; letter-spacing: -.03em; white-space: nowrap; }
-.brand::before { width: 9px; height: 20px; border-radius: 5px; box-shadow: 0 0 0 5px var(--accent-glow); animation: none; }
-.lang-toggle, .admin-badge-btn, .user-chip .logout { min-height: 44px; min-width: 44px; }
-.tabs { width: 100%; padding: 0 max(12px, calc((100vw - 1120px) / 2)); background: rgba(19,33,38,.85); }
-.tab { font-family: var(--sans); min-height: 52px; font-weight: 600; border-bottom-width: 3px; }
-.tab.active { background: linear-gradient(0deg, var(--accent-glow), transparent); }
-.view { width: 100%; max-width: 1120px; margin: 0 auto; padding: 30px 20px 40px; }
-main { min-height: 0; }
-.studio-intro { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: 24px; }
-.studio-kicker { color: var(--accent); font-family: var(--mono); font-size: 11px; letter-spacing: .15em; margin-bottom: 7px; }
-.studio-intro h1 { font-size: clamp(25px, 4vw, 34px); line-height: 1.3; font-weight: 650; letter-spacing: -.03em; }
-.studio-intro p { color: var(--text-dim); font-size: 14px; margin-top: 8px; }
-.studio-links { display: flex; gap: 8px; flex-wrap: wrap; flex-shrink: 0; }
-.studio-links a { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 10px 13px; min-height: 44px; border: 1px solid var(--border); border-radius: 30px; color: var(--text-dim); font-size: 13px; text-decoration: none; }
-.studio-links a:hover { border-color: var(--accent); color: var(--accent); }
-a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
-.output-scope { display: flex; gap: 12px; align-items: flex-start; padding: 15px 18px; margin-bottom: 24px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: rgba(114,225,204,.035); }
-.output-scope svg { flex-shrink: 0; color: var(--accent); margin-top: 2px; }
-.output-scope strong { font-size: 13px; color: var(--text); font-weight: 600; }
-.output-scope p { margin-top: 3px; font-size: 13px; color: var(--text-dim); line-height: 1.7; }
-.output-device-note { display: inline-block; margin-top: 9px; padding: 3px 8px; border: 1px solid var(--border-strong); border-radius: 6px; font-size: 11px; color: var(--text-dim); }
-.output-modes { width: 100%; max-width: 1120px; margin: 0 auto; padding: 20px 20px 0; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
-.output-mode { text-align: left; padding: 13px 16px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--bg-elev); color: var(--text-dim); font-family: var(--sans); cursor: pointer; }
-.output-mode strong { display: block; font-size: 14px; font-weight: 600; color: var(--text); }
-.output-mode span { display: block; margin-top: 4px; font-size: 12px; line-height: 1.5; }
-.output-mode[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-glow); }
-.output-mode[aria-pressed="true"] strong { color: var(--accent); }
-.output-mode:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.run-output-note { margin: 0 0 12px; color: var(--accent); font-size: 12px; line-height: 1.7; }
-.manual-workspace { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr); gap: 24px; align-items: start; }
-.signal-controls, .session-panel { min-width: 0; }
-.workspace-heading { font-size: 12px; font-weight: 600; color: var(--text-dim); letter-spacing: .08em; margin-bottom: 12px; }
-.freq-display { gap: 14px; margin-bottom: 16px; grid-template-columns: repeat(2, minmax(0,1fr)); }
-.freq-card { padding: 20px; background: linear-gradient(145deg, var(--bg-elev-2), var(--bg-elev)); }
-.freq-card::before { left: 20px; right: auto; width: 28px; top: 0; }
-.freq-label { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; font-size: 11px; letter-spacing: .06em; }
-.channel-unit { color: var(--text-dim); font-weight: 400; }
-.freq-value { font-size: clamp(32px, 5vw, 46px); font-weight: 500; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
-.freq-name { margin-top: 9px; font-size: 12px; }
-.freq-card input.freq-input { margin-top: 12px; background: rgba(12,21,24,.75); min-height: 48px; padding: 10px 12px; }
-.controls { gap: 12px; margin-bottom: 0; }
-.control-group { padding: 16px; min-width: 0; }
-.control-label { font-family: var(--sans); font-size: 13px; color: var(--text-dim); letter-spacing: 0; margin-bottom: 12px; }
-.btn-group { gap: 6px; }
-.btn-seg { min-height: 46px; font-size: 14px; font-family: var(--sans); }
-.slider-row { min-height: 36px; }
-.slider { min-width: 0; height: 8px; }
-.slider::-webkit-slider-thumb { width: 24px; height: 24px; box-shadow: 0 0 0 5px var(--accent-glow); }
-.slider::-moz-range-thumb { width: 24px; height: 24px; box-shadow: 0 0 0 5px var(--accent-glow); }
-.session-panel { position: sticky; top: 24px; }
-.audio-status { font-family: var(--sans); padding: 13px 15px; min-height: 50px; font-size: 13px; }
-.status-dot { flex-shrink: 0; }
-.timer-section { padding: 24px; background: linear-gradient(150deg, #19332f, var(--bg-elev) 65%); }
-.timer-display { font-size: 52px; letter-spacing: -.04em; font-variant-numeric: tabular-nums; padding-top: 10px; }
-.timer-elapsed { margin-top: 5px; margin-bottom: 24px; }
-.timer-progress-track { height: 5px; margin-bottom: 20px; }
-.btn-run { min-height: 54px; font-family: var(--sans); letter-spacing: .03em; font-size: 15px; }
-.btn-run.start:hover, .btn-primary:hover { background: #a1f0df; }
-.listening-tip { margin-top: 15px; font-size: 12px; color: var(--text-dim); line-height: 1.7; text-align: center; }
-#guestNotice { margin-top: 20px !important; border-style: solid !important; background: transparent !important; }
-#guestNotice p { font-size: 13px !important; line-height: 1.8; }
-.modal, .run-current-panel, .run-queue-panel { box-shadow: 0 16px 64px rgba(0,0,0,.18); }
-.run-workspace > *, .run-queue-item > *, .protocol-group-header > * { min-width: 0; }
-.run-queue-freq, .protocol-name, .protocol-group-title { overflow-wrap: anywhere; }
-.run-tool-btn, .run-font-btn, .run-add-btn, .session-actions button, .rating-row button, .suggest-item { min-height: 44px; }
-@media (max-width: 760px) {
-  .manual-workspace { grid-template-columns: minmax(0,1fr); gap: 20px; }
-  .session-panel { position: static; }
-  #view-manual { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
-  #view-manual .timer-controls { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; padding: 12px 16px max(12px, env(safe-area-inset-bottom)); border-top: 1px solid var(--border); background: rgba(12,21,24,.96); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
-  .studio-intro { align-items: flex-start; flex-direction: column; gap: 14px; margin-bottom: 18px; }
-  .studio-links { gap: 6px; }
-  .output-scope { margin-bottom: 20px; }
-  .timer-section { padding: 20px; }
-  .timer-display { font-size: 46px; padding-top: 0; }
-}
-@media (max-width: 600px) {
-  header { padding-left: 16px; padding-right: 16px; gap: 8px; }
-  .brand { font-size: 15px; gap: 10px; }
-  .header-right { gap: 5px; }
-  .user-chip { max-width: 140px; padding-right: 3px; }
-  #userEmail { max-width: 66px; }
-  .user-chip img { display: none; }
-  .tabs { padding: 0 8px; }
-  .tab { font-size: 13px; min-height: 45px; }
-  .view { padding: 22px 16px 32px; }
-  .output-modes { padding: 16px 16px 0; gap: 8px; }
-  .output-mode { padding: 12px; }
-  .output-mode strong { font-size: 13px; }
-  .output-mode span { font-size: 11px; }
-  .studio-intro p { font-size: 13px; }
-  .studio-links a { font-size: 12px; padding: 8px 11px; }
-  .output-scope { padding: 13px; gap: 9px; }
-  .output-scope p { font-size: 12px; }
-  .freq-display { gap: 10px; }
-  .freq-card { padding: 15px; }
-  .freq-card::before { left: 15px; }
-  .freq-value { font-size: 36px; }
-  .freq-label { margin-bottom: 12px; }
-  .controls { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
-  .control-group { padding: 13px; }
-  .control-group.full { grid-column: 1 / -1; }
-  .btn-seg { padding: 8px 3px; font-size: 13px; }
-  .control-note { font-size: 12px; }
-  .user-chip:has(#userEmail:not(:empty)) + .admin-badge-btn + .lang-toggle { padding-left: 7px; padding-right: 7px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-}
 </style>
-<style>
-.info-block a, .card a { color: var(--accent); text-underline-offset: 3px; }
-</style>
+<link rel="stylesheet" href="/fsm/studio/design.css">
+<link rel="stylesheet" href="/fsm/studio/workspace.css">
+<script src="/fsm/studio/appearance.js"></script>
 </head>
 <body>
 <div id="app">
@@ -741,7 +580,12 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outli
         <button class="logout" id="logoutBtn" title="登出">×</button>
       </div>
       <button class="admin-badge-btn" id="adminBadgeBtn" title="待審核用戶">
-        👥<span class="badge" id="adminBadgeCount"></span>
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6M17 14a5 5 0 0 1 4 4v2"/></svg><span class="badge" id="adminBadgeCount"></span>
+      </button>
+      <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false" aria-label="切換為暖白深藍風格">
+        <svg class="ui-icon theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+        <svg class="ui-icon theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg>
+        <span id="themeLabel">深色青綠</span>
       </button>
       <button class="lang-toggle" id="langToggle">EN / 中</button>
     </div>
@@ -756,6 +600,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outli
     <button class="tab locked" data-view="info" data-i18n="tab_info" data-requires-auth="true">說明</button>
   </nav>
 
+  <main>
   <div class="output-modes" role="group" aria-label="輸出模式 / Output mode">
     <button type="button" class="output-mode" data-output-mode="listening" aria-pressed="true">
       <strong data-i18n="mode_listening">聲音聆聽</strong>
@@ -767,43 +612,38 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outli
     </button>
   </div>
 
-  <main>
     <!-- PUBLIC: MANUAL VIEW -->
     <section class="view active" id="view-manual">
       <div class="studio-intro">
         <div>
           <div class="studio-kicker" data-i18n="studio_kicker">CAM SAVANT · AUDIO WORKSPACE</div>
-          <h1 data-i18n="studio_title">為聲音，留一點空間。</h1>
-          <p data-i18n="studio_intro">設定雙聲道頻率、調整音色，從低音量開始聆聽。</p>
-        </div>
-        <div class="studio-links">
-          <a href="/fsm"><span aria-hidden="true">←</span><span data-i18n="studio_back">回 FSM 專欄</span></a>
-          <a href="https://www.youtube.com/@CAMsavant" target="_blank" rel="noopener noreferrer"><span data-i18n="studio_listen">聆聽創作</span><span aria-hidden="true">↗</span></a>
+          <h1 data-i18n="studio_title">雙聲道工作台</h1>
         </div>
       </div>
       <aside class="output-scope" aria-label="音訊輸出說明">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 10v6M12 7v.5"/></svg>
-        <div><strong id="outputScopeTitle">目前輸出：聲音聆聽</strong><p id="outputScopeBody">先降低裝置音量，再依需要調整播放設定。</p><span class="output-device-note" data-i18n="pemf_unverified">Pad 輸出：待實機量測</span>
-          <button type="button" class="btn-secondary" id="openInfoGuide" style="margin-top:12px" data-i18n="member_guide_link">會員使用說明 →</button>
+        <div><strong id="outputScopeTitle">目前輸出：聲音聆聽</strong><p id="outputScopeBody">先降低裝置音量，再依需要調整播放設定。</p>
+          <details class="scope-details"><summary data-i18n="output_details">輸出說明與使用指南</summary><div class="scope-detail-content"><span class="output-device-note" data-i18n="pemf_unverified">Pad 輸出：待實機量測</span>
+          <button type="button" class="btn-secondary" id="openInfoGuide" data-i18n="member_guide_link">會員使用說明</button></div></details>
         </div>
       </aside>
       <div id="warningArea"></div>
       <div class="manual-workspace">
       <div class="signal-controls">
-      <h2 class="workspace-heading" data-i18n="setup_title">01 / 聲音設定</h2>
+      <h2 class="workspace-heading" data-i18n="setup_title">聲音設定</h2>
       <div class="freq-display">
         <div class="freq-card chA">
           <div class="freq-label">CHANNEL A <span class="channel-unit">Hz</span></div>
-          <div class="freq-value" id="freqAVal">40</div>
+          <span class="sr-only" id="freqAVal" aria-hidden="true">40</span>
+          <input type="number" class="freq-input" id="freqAInput" value="40" min="0.1" max="999" step="any" inputmode="decimal" aria-label="CH A 頻率 (Hz)" aria-describedby="freqAName">
           <div class="freq-name" id="freqAName">—</div>
-          <input type="number" class="freq-input" id="freqAInput" value="40" min="0.1" max="999" step="any" inputmode="decimal" aria-label="CH A 頻率 (Hz)">
           <div class="suggest" id="suggestA"></div>
         </div>
         <div class="freq-card chB">
           <div class="freq-label">CHANNEL B <span class="channel-unit">Hz</span></div>
-          <div class="freq-value" id="freqBVal">116</div>
+          <span class="sr-only" id="freqBVal" aria-hidden="true">116</span>
+          <input type="number" class="freq-input" id="freqBInput" value="116" min="0.1" max="999" step="any" inputmode="decimal" aria-label="CH B 頻率 (Hz)" aria-describedby="freqBName">
           <div class="freq-name" id="freqBName">—</div>
-          <input type="number" class="freq-input" id="freqBInput" value="116" min="0.1" max="999" step="any" inputmode="decimal" aria-label="CH B 頻率 (Hz)">
           <div class="suggest" id="suggestB"></div>
         </div>
       </div>
@@ -843,7 +683,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outli
       </div>
       </div>
       <div class="session-panel">
-      <h2 class="workspace-heading" data-i18n="session_title">02 / 播放控制</h2>
+      <h2 class="workspace-heading" data-i18n="session_title">播放控制</h2>
       <div class="audio-status" id="audioStatus" role="status" aria-live="polite">
         <span class="status-dot" id="statusDot"></span>
         <span id="statusText" data-i18n="status_idle">待機 — 點 START 開始輸出</span>
@@ -864,6 +704,10 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outli
       </div>
       </div>
       </div>
+      <footer class="studio-links">
+        <a href="/fsm"><span data-i18n="studio_back">回 FSM 專欄</span></a>
+        <a href="https://www.youtube.com/@CAMsavant" target="_blank" rel="noopener noreferrer"><span data-i18n="studio_listen">聆聽創作</span></a>
+      </footer>
     </section>
 
     <!-- PROTECTED VIEWS -->
@@ -1418,12 +1262,12 @@ const I18N = {
 };
 let LANG = localStorage.getItem('fsm_lang') || 'zh';
 Object.assign(I18N.zh, {
-  studio_kicker: 'CAM SAVANT · AUDIO WORKSPACE', studio_title: '為聲音，留一點空間。',
+  studio_kicker: 'CAM SAVANT · AUDIO WORKSPACE', studio_title: '雙聲道工作台',
   studio_intro: '設定雙聲道頻率、調整音色，從低音量開始聆聽。',
   studio_back: '回 FSM 專欄', studio_listen: '聆聽創作',
   output_scope_title: '目前輸出：聲音聆聽',
   output_scope_body: '先降低裝置音量，再依需要調整播放設定。外接 Pad 請選擇對應模式。',
-  member_guide_link: '會員使用說明 →',
+  member_guide_link: '會員使用說明', output_details: '輸出說明與使用指南',
   mode_listening: '聲音聆聽', mode_listening_desc: '喇叭、耳機 · 音樂與音色',
   mode_icare: '雙線圈', mode_icare_desc: '有線雙聲道 · 訊號測試版',
   pad_scope_title: '目前輸出：雙線圈訊號測試',
@@ -1432,17 +1276,17 @@ Object.assign(I18N.zh, {
   pad_gain_note: '預設為零；協定不會改變此輸出量。數值不是磁場強度或治療劑量，手機音量亦會影響實際輸出。',
   pad_tip: '保持此頁在前景。切換 App 或音訊中斷會暫停，需手動繼續；網頁無法阻止來電及其他 App 發聲。',
   pad_run_note: 'Pad 訊號測試 · 輸出量 ',
-  setup_title: '01 / 聲音設定', session_title: '02 / 播放控制',
+  setup_title: '聲音設定', session_title: '播放控制',
   listening_tip: '先調低裝置音量；若聲音不舒服，請停止播放。',
   pemf_unverified: 'Pad 輸出：待實機量測',
 });
 Object.assign(I18N.en, {
-  studio_kicker: 'CAM SAVANT · AUDIO WORKSPACE', studio_title: 'Make room for sound.',
+  studio_kicker: 'CAM SAVANT · AUDIO WORKSPACE', studio_title: 'Dual-channel workspace',
   studio_intro: 'Shape two audio channels and explore textures. Start with a low device volume.',
   studio_back: 'FSM articles', studio_listen: 'Listen to our music',
   output_scope_title: 'Current output: listening',
   output_scope_body: 'Lower device volume first, then adjust playback settings. Select the corresponding mode when using a pad.',
-  member_guide_link: 'Member user guide →',
+  member_guide_link: 'Member user guide', output_details: 'Output details & user guide',
   mode_listening: 'Listen', mode_listening_desc: 'Speakers, headphones · Music & textures',
   mode_icare: 'Dual coil', mode_icare_desc: 'Wired stereo · Signal test',
   pad_scope_title: 'Current output: dual-coil signal test',
@@ -1451,12 +1295,13 @@ Object.assign(I18N.en, {
   pad_gain_note: 'Starts at zero; protocol gains cannot change this level. It is not field strength or a treatment dose. Phone volume also affects physical output.',
   pad_tip: 'Keep this page in the foreground. Switching apps or an audio interruption pauses output; resume manually. This page cannot prevent calls or other apps from playing audio.',
   pad_run_note: 'Pad signal test · Output level ',
-  setup_title: '01 / SOUND SETTINGS', session_title: '02 / PLAYBACK',
+  setup_title: 'Sound settings', session_title: 'Playback',
   listening_tip: 'Lower device volume first. Stop playback if uncomfortable.',
   pemf_unverified: 'Pad output: hardware measurement pending',
 });
 function t(k) { return I18N[LANG][k] || k; }
 function applyI18n() {
+  document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-Hant';
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const k = el.getAttribute('data-i18n');
     if (I18N[LANG][k]) el.innerHTML = I18N[LANG][k];
@@ -2061,7 +1906,7 @@ function renderGate(viewId) {
   // when multiple locked tabs are rendered simultaneously in the DOM.
   view.innerHTML = `
     <div class="gate">
-      <div class="gate-icon">🔒</div>
+      <div class="gate-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></div>
       <div class="gate-title">${t('gate_title')}</div>
       <div class="gate-subtitle">${t('gate_subtitle')}</div>
       <div class="gate-gsi-container"></div>
@@ -3464,42 +3309,76 @@ function switchToView(view) {
 // PROTECTED: PROTOCOLS VIEW
 // ============================================================
 function renderProtocolsView() {
+  const labels = LANG === 'zh'
+    ? { title: '協定工作區', subtitle: '搜尋、整理與使用你的協定。', add: '新增協定', more: '更多', import: '匯入協定', reference: '匯入參考協定', export: '匯出 JSON', print: '列印協定', manage: '標記管理', folder: '新增資料夾', group: '新增協定群組', filters: '分類與資料夾', marked: '已標記 0 個', all: '全選目前', move: '移至資料夾', assign: '加入群組', exportMarked: '匯出標記', deleteMarked: '刪除標記', close: '結束標記管理' }
+    : { title: 'Protocol workspace', subtitle: 'Find, organize and use your protocols.', add: 'New protocol', more: 'More', import: 'Import protocols', reference: 'Import references', export: 'Export JSON', print: 'Print protocols', manage: 'Select protocols', folder: 'New folder', group: 'New protocol group', filters: 'Categories & folders', marked: '0 selected', all: 'Select visible', move: 'Move to folder', assign: 'Add to group', exportMarked: 'Export selected', deleteMarked: 'Delete selected', close: 'Exit selection' };
+  const icon = path => '<svg class="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>';
   $('view-protocols').innerHTML = `
+    <div class="member-view-heading"><h1>${labels.title}</h1><p>${labels.subtitle}</p></div>
     ${protocolSyncMarkup()}
-    <div class="subtabs">
+    <div class="protocol-toolbar">
+      <label class="protocol-search-field" for="protocolSearch">${icon('<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>')}<span class="workspace-sr-only">${t('search_protocols')}</span><input type="search" class="search-input" id="protocolSearch" placeholder="${t('search_protocols')}"></label>
+      <button type="button" class="btn-primary protocol-new-btn" id="addCustomProtocolBtn">${icon('<path d="M12 5v14M5 12h14"/>')}<span>${labels.add}</span></button>
+      <details class="workspace-more" id="protocolMoreMenu">
+        <summary>${icon('<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>')}<span>${labels.more}</span></summary>
+        <div class="workspace-more-panel">
+          <button type="button" class="btn-secondary" id="importProtoBtn">${icon('<path d="M12 3v12m-4-4 4 4 4-4M5 16v5h14v-5"/>')}${labels.import}</button>
+          ${(auth.user && auth.user.email === ADMIN_EMAIL) ? '<button type="button" class="btn-secondary" id="importJsonBtn">' + icon('<path d="M12 3v12m-4-4 4 4 4-4M5 16v5h14v-5"/>') + labels.reference + '</button>' : ''}
+          <button type="button" class="btn-secondary" id="exportJsonBtn">${icon('<path d="M12 16V3m-4 4 4-4 4 4M5 16v5h14v-5"/>')}${labels.export}</button>
+          <button type="button" class="btn-secondary" id="exportPdfBtn">${icon('<path d="M7 8V3h10v5M7 16H4V9h16v7h-3M7 13h10v8H7z"/>')}${labels.print}</button>
+          <div class="protocol-manage-row" id="protocolManageRow" style="${state.protocolSet === 'custom' ? '' : 'display:none;'}">
+            <button type="button" class="btn-secondary" id="protocolMarkModeBtn">${icon('<path d="m5 12 4 4L19 6"/>')}${labels.manage}</button>
+            <button type="button" class="btn-secondary" id="newProtocolFolderBtn">${icon('<path d="M3 6h7l2 2h9v12H3zM12 11v6m-3-3h6"/>')}${labels.folder}</button>
+            <button type="button" class="btn-secondary" id="newProtocolGroupBtn">${icon('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M17.5 14v7M14 17.5h7"/>')}${labels.group}</button>
+          </div>
+        </div>
+      </details>
+    </div>
+    <div class="subtabs protocol-source-tabs">
       <button class="subtab ${state.protocolSet === 'favorites' ? 'active' : ''}" data-pset="favorites">${t('subtab_favorites')} · ${FAVORITE_PROTOCOL_IDS.size}</button>
       <button class="subtab ${state.protocolSet === 'custom' ? 'active' : ''}" data-pset="custom">${t('subtab_custom')} · ${(USER_PROTOCOLS || []).length}</button>
       <button class="subtab ${state.protocolSet === 'full' ? 'active' : ''}" data-pset="full">${t('subtab_modebank')}${PROTOCOLS_FULL ? ' · ' + PROTOCOLS_FULL.length : ''}</button>
     </div>
     <section class="recent-protocols" id="recentProtocols" hidden></section>
-    <div class="protocol-library-summary" id="protocolLibrarySummary"></div>
-    <div class="search-bar" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-      <input type="text" class="search-input" id="protocolSearch" placeholder="${t('search_protocols')}" style="flex:1;min-width:120px;">
-      <button class="btn-secondary" id="importProtoBtn" style="white-space:nowrap;padding:8px 12px;font-size:12px;flex-shrink:0;">📋 匯入</button>
-      ${(auth.user && auth.user.email === ADMIN_EMAIL) ? '<button class="btn-secondary" id="importJsonBtn" style="white-space:nowrap;padding:8px 12px;font-size:11px;flex-shrink:0;">📥 參考協定匯入</button>' : ''}
-      <button class="btn-secondary" id="exportJsonBtn" style="white-space:nowrap;padding:8px 12px;font-size:11px;flex-shrink:0;">↓ JSON</button>
-      <button class="btn-secondary" id="exportPdfBtn" style="white-space:nowrap;padding:8px 12px;font-size:11px;flex-shrink:0;">🖨 列印</button>
-      <button class="btn-secondary" id="addCustomProtocolBtn" style="white-space:nowrap;padding:8px 14px;font-size:12px;flex-shrink:0;${state.protocolSet === 'custom' ? '' : 'display:none;'}">＋ 新增</button>
-    </div>
-    <div class="protocol-manage-row" id="protocolManageRow" style="${state.protocolSet === 'custom' ? '' : 'display:none;'}">
-      <button class="btn-secondary" id="protocolMarkModeBtn">✓ 標記管理</button>
-      <button class="btn-secondary" id="newProtocolFolderBtn">＋ 資料夾</button>
-      <button class="btn-secondary" id="newProtocolGroupBtn">＋ 協定群組</button>
-    </div>
-    <div class="batch-toolbar" id="protocolBatchToolbar">
-      <div class="batch-toolbar-head"><strong id="protocolMarkedCount">已標記 0 個</strong><button class="btn-icon" id="exitProtocolMarkMode" type="button">×</button></div>
-      <div class="batch-toolbar-actions">
-        <button class="btn-secondary" id="markVisibleProtocolsBtn">全選目前</button>
-        <button class="btn-secondary" id="moveMarkedFolderBtn">移至資料夾</button>
-        <button class="btn-secondary" id="assignMarkedGroupBtn">加入群組</button>
-        <button class="btn-secondary" id="exportMarkedProtocolsBtn">匯出標記</button>
-        <button class="btn-secondary" id="deleteMarkedProtocolsBtn">刪除標記</button>
+    <div class="protocol-browser">
+      <aside class="protocol-filters">
+        <button type="button" class="btn-secondary protocol-filter-toggle" id="protocolFiltersToggle" aria-expanded="false" aria-controls="protocolFilterPanel">${icon('<path d="M4 7h16M7 12h10M10 17h4"/>')}${labels.filters}</button>
+        <div id="protocolFilterPanel" class="protocol-filter-panel">
+          <h2>${labels.filters}</h2>
+          <div class="protocol-folder-strip" id="protocolFolderFilters" aria-label="${LANG === 'zh' ? '資料夾' : 'Protocol folders'}"></div>
+          <div class="protocol-category-strip" id="protocolCategoryFilters" aria-label="${LANG === 'zh' ? '分類' : 'Protocol categories'}"></div>
+        </div>
+      </aside>
+      <div class="protocol-results">
+        <div class="protocol-library-summary" id="protocolLibrarySummary"></div>
+        <div class="batch-toolbar" id="protocolBatchToolbar">
+          <div class="batch-toolbar-head"><strong id="protocolMarkedCount">${labels.marked}</strong><button class="btn-icon" id="exitProtocolMarkMode" type="button" aria-label="${labels.close}">×</button></div>
+          <div class="batch-toolbar-actions">
+            <button class="btn-secondary" id="markVisibleProtocolsBtn">${labels.all}</button>
+            <button class="btn-secondary" id="moveMarkedFolderBtn">${labels.move}</button>
+            <button class="btn-secondary" id="assignMarkedGroupBtn">${labels.assign}</button>
+            <button class="btn-secondary" id="exportMarkedProtocolsBtn">${labels.exportMarked}</button>
+            <button class="btn-secondary" id="deleteMarkedProtocolsBtn">${labels.deleteMarked}</button>
+          </div>
+        </div>
+        <div id="protocolList"></div>
       </div>
     </div>
-    <div class="protocol-folder-strip" id="protocolFolderFilters" aria-label="Protocol folders"></div>
-    <div class="protocol-category-strip" id="protocolCategoryFilters" aria-label="Protocol categories"></div>
-    <div id="protocolList"></div>
   `;
+  $('protocolFiltersToggle').addEventListener('click', () => {
+    const expanded = $('protocolFiltersToggle').getAttribute('aria-expanded') !== 'true';
+    $('protocolFiltersToggle').setAttribute('aria-expanded', String(expanded));
+    $('protocolFilterPanel').classList.toggle('is-open', expanded);
+  });
+  $('protocolMoreMenu').addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      $('protocolMoreMenu').open = false;
+      $('protocolMoreMenu').querySelector('summary').focus();
+    }
+  });
+  $('protocolMoreMenu').addEventListener('click', event => {
+    if (event.target.closest('button')) $('protocolMoreMenu').open = false;
+  });
   document.querySelectorAll('.subtab[data-pset]').forEach(tab => {
     tab.addEventListener('click', () => {
       document.querySelectorAll('.subtab[data-pset]').forEach(t => t.classList.remove('active'));
@@ -3509,15 +3388,23 @@ function renderProtocolsView() {
       state.protocolFolder = 'all';
       state.protocolMarkMode = false;
       state.markedProtocolIds.clear();
-      const addBtn = $('addCustomProtocolBtn');
-      if (addBtn) addBtn.style.display = state.protocolSet === 'custom' ? '' : 'none';
       const manageRow = $('protocolManageRow');
       if (manageRow) manageRow.style.display = state.protocolSet === 'custom' ? '' : 'none';
-      renderProtocolList();
+      renderProtocolList($('protocolSearch').value);
     });
   });
   $('protocolSearch').addEventListener('input', e => renderProtocolList(e.target.value));
-  $('addCustomProtocolBtn').addEventListener('click', () => showCustomProtocolEditor(null));
+  $('addCustomProtocolBtn').addEventListener('click', () => {
+    if (state.protocolSet !== 'custom') {
+      state.protocolSet = 'custom';
+      state.protocolCategory = 'all';
+      state.protocolFolder = 'all';
+      state.protocolMarkMode = false;
+      state.markedProtocolIds.clear();
+      renderProtocolsView();
+    }
+    showCustomProtocolEditor(null);
+  });
   $('protocolMarkModeBtn').addEventListener('click', () => {
     state.protocolMarkMode = !state.protocolMarkMode;
     if (!state.protocolMarkMode) state.markedProtocolIds.clear();
@@ -3535,7 +3422,10 @@ function renderProtocolsView() {
   $('assignMarkedGroupBtn').addEventListener('click', () => bulkAssignProtocolLocation('group'));
   $('exportMarkedProtocolsBtn').addEventListener('click', exportMarkedProtocols);
   $('deleteMarkedProtocolsBtn').addEventListener('click', deleteMarkedProtocols);
-  $('importProtoBtn').addEventListener('click', () => $('importModal').classList.add('show') && setTimeout(() => $('importTextarea').focus(), 100));
+  $('importProtoBtn').addEventListener('click', () => {
+    $('importModal').classList.add('show');
+    $('importTextarea').focus();
+  });
 
   // ── JSON export ──────────────────────────────────────────────────────────
   $('exportJsonBtn').addEventListener('click', () => {
@@ -3865,9 +3755,9 @@ function renderProtocolFolderFilters(src, isFull) {
   strip.style.display = '';
   if (state.protocolFolder !== 'all' && state.protocolFolder !== '__unfiled__' && !folders.includes(state.protocolFolder)) state.protocolFolder = 'all';
   const chips = [
-    { value: 'all', label: '全部資料夾' },
-    ...folders.map(folder => ({ value: folder, label: '▱ ' + folder })),
-    ...(!isFull ? [{ value: '__unfiled__', label: '未分類' }] : [])
+    { value: 'all', label: LANG === 'zh' ? '全部資料夾' : 'All folders' },
+    ...folders.map(folder => ({ value: folder, label: folder })),
+    ...(!isFull ? [{ value: '__unfiled__', label: LANG === 'zh' ? '未分類' : 'Unfiled' }] : [])
   ];
   strip.innerHTML = chips.map(chip => '<button type="button" class="folder-chip ' + (state.protocolFolder === chip.value ? 'active' : '') + '" data-protocol-folder="' + encodeURIComponent(chip.value) + '">' + escapeHtml(chip.label) + '</button>').join('');
   strip.querySelectorAll('[data-protocol-folder]').forEach(btn => {
@@ -3885,10 +3775,10 @@ function renderProtocolLibrarySummary(src, isFull) {
   const explicitGroups = new Set(src.map(getProtocolGroupName).filter(Boolean));
   const categories = new Set(src.map(p => String(p.category || p.cat || '').trim()).filter(Boolean));
   const organizationCount = isFull ? categories.size : (folders.size + explicitGroups.size);
-  const organizationLabel = isFull ? '主要分類' : '資料夾／群組';
+  const organizationLabel = LANG === 'zh' ? (isFull ? '主要分類' : '資料夾／群組') : (isFull ? 'categories' : 'folders / groups');
   summary.innerHTML =
-    '<div class="protocol-library-stat"><strong>' + src.length + '</strong><span>協定版本</span></div>' +
-    '<div class="protocol-library-stat"><strong>' + uniqueNames.size + '</strong><span>協定名稱</span></div>' +
+    '<div class="protocol-library-stat"><strong>' + src.length + '</strong><span>' + (LANG === 'zh' ? '協定版本' : 'versions') + '</span></div>' +
+    '<div class="protocol-library-stat"><strong>' + uniqueNames.size + '</strong><span>' + (LANG === 'zh' ? '協定名稱' : 'protocol names') + '</span></div>' +
     '<div class="protocol-library-stat"><strong>' + organizationCount + '</strong><span>' + organizationLabel + '</span></div>';
 }
 function recentProtocolStorageKey() {
@@ -3930,6 +3820,7 @@ function renderRecentProtocols() {
   }));
 }
 function renderProtocolList(filter) {
+  const actionIcon = path => '<svg class="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>';
   renderRecentProtocols();
   renderPersonalSyncStatus();
   filter = (filter || '').toLowerCase();
@@ -3956,11 +3847,11 @@ function renderProtocolList(filter) {
   const batchToolbar = $('protocolBatchToolbar');
   if (batchToolbar) batchToolbar.classList.toggle('show', state.protocolMarkMode && !isReference);
   const markBtn = $('protocolMarkModeBtn');
-  if (markBtn) markBtn.textContent = state.protocolMarkMode ? '結束標記' : '✓ 標記管理';
+  if (markBtn) markBtn.innerHTML = actionIcon('<path d="m5 12 4 4L19 6"/>') + (LANG === 'zh' ? (state.protocolMarkMode ? '結束標記' : '標記管理') : (state.protocolMarkMode ? 'Exit selection' : 'Select protocols'));
   if (!src || !src.length) {
     const emptyText = state.protocolSet === 'custom'
-      ? '尚無自訂協定，點右上「＋ 新增」建立，或從參考協定建立微調副本。'
-      : (state.protocolSet === 'favorites' ? '尚無收藏。到參考協定點「☆ 收藏」即可加入。' : '');
+      ? (LANG === 'zh' ? '尚無自訂協定。選擇「新增協定」，或從參考協定建立微調副本。' : 'No personal protocols yet. Choose New protocol or make an editable copy of a reference protocol.')
+      : (state.protocolSet === 'favorites' ? (LANG === 'zh' ? '尚無收藏。在參考協定選擇「收藏」即可加入。' : 'No favorites yet. Select Favorite on a reference protocol to add it here.') : '');
     list.innerHTML = '<div class="empty-state" style="padding:32px 0;text-align:center;color:var(--text-dim);font-size:13px;">' + emptyText + '</div>';
     return;
   }
@@ -3977,8 +3868,8 @@ function renderProtocolList(filter) {
     return name.includes(filter) || ind.includes(filter) || cat.toLowerCase().includes(filter) || folder.toLowerCase().includes(filter) || group.includes(filter);
   });
   _visibleProtocolIds = items.map(p => String(p.id || '')).filter(Boolean);
-  if ($('protocolMarkedCount')) $('protocolMarkedCount').textContent = '已標記 ' + state.markedProtocolIds.size + ' 個';
-  if (!items.length) { list.innerHTML = '<div class="empty-state">找不到符合目前資料夾、類別或搜尋條件的協定。</div>'; return; }
+  if ($('protocolMarkedCount')) $('protocolMarkedCount').textContent = LANG === 'zh' ? '已標記 ' + state.markedProtocolIds.size + ' 個' : state.markedProtocolIds.size + ' selected';
+  if (!items.length) { list.innerHTML = '<div class="empty-state">' + (LANG === 'zh' ? '找不到符合目前資料夾、類別或搜尋條件的協定。' : 'No protocols match these folders, categories or search terms.') + '</div>'; return; }
 
   const renderCard = p => {
     const nm = getProtocolName(p);
@@ -4008,18 +3899,24 @@ function renderProtocolList(filter) {
     }).join('');
     let actionsHtml = '';
     if (!state.protocolMarkMode) {
+      const editLabel = LANG === 'zh' ? '編輯' : 'Edit';
+      const deleteLabel = LANG === 'zh' ? '刪除' : 'Delete';
+      const editIcon = actionIcon('<path d="m15 4 5 5-11 11H4v-5ZM12 7l5 5"/>');
+      const deleteIcon = actionIcon('<path d="M4 7h16M9 7V3h6v4M6 7l1 14h10l1-14M10 11v6m4-6v6"/>');
       if (isReference) {
         const favorite = FAVORITE_PROTOCOL_IDS.has(String(p.id || ''));
+        const favoriteLabel = LANG === 'zh' ? (favorite ? '已收藏' : '收藏') : (favorite ? 'Favorited' : 'Favorite');
+        const copyLabel = LANG === 'zh' ? '微調副本' : 'Editable copy';
         actionsHtml = '<div class="protocol-card-actions">' +
-          '<button class="btn-icon" data-favorite="' + safeId + '" title="' + (favorite ? '移除收藏' : '加入收藏') + '">' + (favorite ? '★ 已收藏' : '☆ 收藏') + '</button>' +
-          '<button class="btn-icon edit" data-copy-reference="' + safeId + '" title="建立個人微調副本">✎ 微調副本</button>' +
+          '<button class="btn-icon" data-favorite="' + safeId + '" aria-pressed="' + favorite + '" title="' + favoriteLabel + '">' + actionIcon('<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9Z"/>') + favoriteLabel + '</button>' +
+          '<button class="btn-icon edit" data-copy-reference="' + safeId + '" title="' + copyLabel + '">' + editIcon + copyLabel + '</button>' +
           (isFull && isAdmin && isRef
-            ? '<button class="btn-icon edit" data-edit="' + safeId + '" data-ref="1" title="編輯參考協定">管理編輯</button><button class="btn-icon" data-delete="' + safeId + '" data-ref="1" title="刪除參考協定">刪除</button>'
+            ? '<button class="btn-icon edit" data-edit="' + safeId + '" data-ref="1" title="' + editLabel + '">' + editIcon + (LANG === 'zh' ? '管理編輯' : 'Edit reference') + '</button><button class="btn-icon" data-delete="' + safeId + '" data-ref="1" title="' + deleteLabel + '">' + deleteIcon + deleteLabel + '</button>'
             : '') + '</div>';
       } else {
         actionsHtml = '<div class="protocol-card-actions">' +
-          '<button class="btn-icon edit" data-edit="' + safeId + '" title="編輯">✏️ 編輯</button>' +
-          '<button class="btn-icon" data-delete="' + safeId + '" title="刪除">🗑️ 刪除</button>' +
+          '<button class="btn-icon edit" data-edit="' + safeId + '" title="' + editLabel + '">' + editIcon + editLabel + '</button>' +
+          '<button class="btn-icon" data-delete="' + safeId + '" title="' + deleteLabel + '">' + deleteIcon + deleteLabel + '</button>' +
           '</div>';
       }
     }
@@ -5165,69 +5062,81 @@ function renderMusicView() {
     musicState.wave = state.waveshape;
     musicState.initialized = true;
   }
+  const icon = path => '<svg class="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>';
   $('view-music').innerHTML = `
-    <div class="info-block" style="margin-bottom: 16px;">
-      <p style="color: var(--text-dim); font-size: 12px; line-height: 1.6;">${t('music_intro')}</p>
-    </div>
-    <div class="card">
-      <div class="card-title">${t('music_source')}</div>
-      <div class="subtabs">
-        <button class="subtab ${musicState.source==='manual'?'active':''}" data-msrc="manual">${t('music_src_manual')}</button>
-        <button class="subtab ${musicState.source==='protocol'?'active':''}" data-msrc="protocol">${t('music_src_protocol')}</button>
+    <div class="member-view-heading"><h1>${LANG==='zh'?'音樂工作區':'Music workspace'}</h1><p>${t('music_intro')}</p></div>
+    <div class="music-workspace">
+      <div class="music-editor">
+        <section class="card music-source-card" aria-labelledby="musicSourceHeading">
+          <h2 class="card-title" id="musicSourceHeading">${t('music_source')}</h2>
+          <div class="subtabs">
+            <button class="subtab ${musicState.source==='manual'?'active':''}" data-msrc="manual">${t('music_src_manual')}</button>
+            <button class="subtab ${musicState.source==='protocol'?'active':''}" data-msrc="protocol">${t('music_src_protocol')}</button>
+          </div>
+          <div id="musicManualSource" style="display:${musicState.source==='manual'?'':'none'}">
+            <div class="freq-display">
+              <div class="freq-card chA"><div class="freq-label">CH A <span class="channel-unit">Hz</span></div><div class="freq-value" id="musicFreqAVal">${musicState.freqA}</div><div class="freq-name" id="musicFreqAName">—</div><input aria-label="CH A (Hz)" type="number" class="freq-input" id="musicFreqAInput" value="${musicState.freqA}" min="0.1" max="999" step="0.1" inputmode="decimal"></div>
+              <div class="freq-card chB"><div class="freq-label">CH B <span class="channel-unit">Hz</span></div><div class="freq-value" id="musicFreqBVal">${musicState.freqB}</div><div class="freq-name" id="musicFreqBName">—</div><input aria-label="CH B (Hz)" type="number" class="freq-input" id="musicFreqBInput" value="${musicState.freqB}" min="0.1" max="999" step="0.1" inputmode="decimal"></div>
+            </div>
+            <div class="music-settings-row">
+              <div class="form-group"><label class="form-label" for="musicPolaritySelect">${LANG==='zh'?'協定極性（僅記錄）':'Protocol polarity (reference only)'}</label><select class="form-select" id="musicPolaritySelect"><option value="Alternating" ${musicState.polarity==='Alternating'?'selected':''}>+/−</option><option value="Positive" ${musicState.polarity==='Positive'?'selected':''}>+→</option></select></div>
+              <div class="form-group"><label class="form-label" for="musicWaveSelect">${LANG==='zh'?'波形':'Waveform'}</label><select class="form-select" id="musicWaveSelect">${['Sharp','Medium','Gentle'].map(w => `<option value="${w}" ${musicState.wave===w?'selected':''}>${w}</option>`).join('')}</select></div>
+            </div>
+            <div class="form-group music-duration"><label class="form-label" for="musicDurSlider">${t('music_duration')} · ${LANG==='zh'?'上限':'Maximum'} ${MUSIC_MAX_MINUTES} min</label><div class="slider-row"><input type="range" class="slider" id="musicDurSlider" min="1" max="${MUSIC_MAX_MINUTES}" step="1" value="${musicState.duration}"><div class="slider-value" id="musicDurVal">${musicState.duration} min</div></div></div>
+          </div>
+          <div id="musicProtocolSource" style="display:${musicState.source==='protocol'?'':'none'}">
+            <div class="form-group"><label class="form-label" for="musicProtocolSelect">${t('music_select_protocol')}</label><select class="form-select" id="musicProtocolSelect"></select></div>
+            <p class="workspace-note" id="musicProtocolInfo">—</p>
+          </div>
+        </section>
+        <section class="card music-style-card" aria-labelledby="musicStyleHeading">
+          <h2 class="card-title" id="musicStyleHeading">${t('music_style')}</h2>
+          <div class="btn-group music-style-options" id="musicStyleGroup">
+            <button class="btn-seg ${musicState.style==='ambient'?'active':''}" data-style="ambient">${icon('<path d="M2 8c3-5 7 5 10 0s7 5 10 0M2 16c3-5 7 5 10 0s7 5 10 0"/>')}<span>${t('music_style_ambient')}</span></button>
+            <button class="btn-seg ${musicState.style==='binaural'?'active':''}" data-style="binaural">${icon('<path d="M4 14v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="12" width="4" height="8" rx="2"/><rect x="17" y="12" width="4" height="8" rx="2"/>')}<span>${t('music_style_binaural')}</span></button>
+            <button class="btn-seg ${musicState.style==='nature'?'active':''}" data-style="nature">${icon('<path d="M19 4C6 3 2 9 6 16s15 2 13-12ZM5 20l10-11"/>')}<span>${t('music_style_nature')}</span></button>
+            <button class="btn-seg ${musicState.style==='silent'?'active':''}" data-style="silent">${icon('<path d="M3 12h3l3-7 6 14 3-7h3"/>')}<span>${t('music_style_silent')}</span></button>
+          </div>
+          <p class="workspace-note" id="musicStyleDesc">${t('music_style_desc_' + musicState.style)}</p>
+        </section>
+        <section class="card music-mix-card" aria-labelledby="musicMixHeading">
+          <h2 class="card-title" id="musicMixHeading">${t('music_mix')}</h2>
+          <div class="form-group"><label class="form-label" for="musicTreatmentSlider">${t('music_treatment_level')} · <span id="musicTreatmentVal">${Math.round(musicState.treatmentLevel*100)}%</span></label><div class="slider-row"><input type="range" class="slider" id="musicTreatmentSlider" min="0" max="100" step="5" value="${Math.round(musicState.treatmentLevel*100)}"><div class="slider-value" id="musicTreatmentValTxt">${Math.round(musicState.treatmentLevel*100)}%</div></div></div>
+          <div class="form-group music-background-level"><label class="form-label" for="musicBgSlider">${t('music_bg_level')} · <span id="musicBgVal">${Math.round(musicState.bgLevel*100)}%</span></label><div class="slider-row"><input type="range" class="slider" id="musicBgSlider" min="0" max="60" step="5" value="${Math.round(musicState.bgLevel*100)}"><div class="slider-value" id="musicBgValTxt">${Math.round(musicState.bgLevel*100)}%</div></div></div>
+        </section>
       </div>
-      <div id="musicManualSource" style="display:${musicState.source==='manual'?'':'none'}">
-        <div class="freq-display" style="margin-bottom: 8px;">
-          <div class="freq-card chA"><div class="freq-label">CH A</div><div class="freq-value" id="musicFreqAVal">${musicState.freqA}</div><div class="freq-name" id="musicFreqAName">—</div><input aria-label="CH A (Hz)" type="number" class="freq-input" id="musicFreqAInput" value="${musicState.freqA}" min="0.1" max="999" step="0.1" inputmode="decimal"></div>
-          <div class="freq-card chB"><div class="freq-label">CH B</div><div class="freq-value" id="musicFreqBVal">${musicState.freqB}</div><div class="freq-name" id="musicFreqBName">—</div><input aria-label="CH B (Hz)" type="number" class="freq-input" id="musicFreqBInput" value="${musicState.freqB}" min="0.1" max="999" step="0.1" inputmode="decimal"></div>
+      <aside class="music-output-panel" aria-labelledby="musicOutputHeading">
+        <section class="card music-preview-card">
+          <h2 class="card-title" id="musicOutputHeading">${LANG==='zh'?'試聽與匯出':'Preview & export'}</h2>
+          <dl class="music-summary">
+            <div><dt>${LANG==='zh'?'來源':'Source'}</dt><dd id="musicSummarySource">—</dd></div>
+            <div><dt>${LANG==='zh'?'時長':'Duration'}</dt><dd id="musicSummaryDuration">—</dd></div>
+            <div><dt>${LANG==='zh'?'背景風格':'Background'}</dt><dd id="musicSummaryStyle">—</dd></div>
+          </dl>
+          <button class="btn-secondary" id="previewMusicBtn" aria-pressed="false">${LANG==='zh'?'▶ 試聽前 20 秒':'▶ Preview first 20 seconds'}</button>
+          <p id="musicPreviewStatus" class="workspace-note" role="status"></p>
+          <p class="workspace-note music-output-note">${LANG==='zh'?'訊號可調至 0%，只保留背景聲。音檔為聆聽用混音；協定極性不會產生直流輸出，音量百分比也不代表微電流或磁場強度。':'Set the signal to 0% for background audio only. This is a listening mix: protocol polarity does not create DC output, and level percentages do not measure electrical current or magnetic field strength.'}</p>
+          <div class="music-export-format">
+            <h3 class="form-label">${t('music_format')}</h3>
+            <div class="btn-group" id="musicFormatGroup">
+              <button class="btn-seg ${musicState.format==='wav'?'active':''}" data-fmt="wav">WAV</button>
+              <button class="btn-seg ${musicState.format==='mp3'?'active':''}" data-fmt="mp3">MP3 192k</button>
+            </div>
+            <p class="workspace-note" id="musicFormatDesc">${musicState.format==='wav'?t('music_format_wav_desc'):t('music_format_mp3_desc')}</p>
+          </div>
+          <div class="music-size-estimate" id="musicSizeEstimate"><span>${t('music_size_estimate')}</span><strong id="musicSizeVal">~ — MB</strong></div>
+          <p id="musicWorkingMemory" class="workspace-note"></p>
+          <button class="btn-primary" id="generateMusicBtn">${t('music_generate')}</button>
+          <a class="music-license-link" href="/fsm/studio/vendor/lamejs-1.2.1/NOTICE.txt" target="_blank" rel="noopener">MP3: lamejs / LAME · ${LANG==='zh'?'授權與原始碼':'License and source'}</a>
+        </section>
+        <div id="musicProgress" style="display: none;" role="status">
+          <div class="card"><div class="card-title" id="musicProgressTitle">${t('music_generating')}</div><div class="music-progress-track"><div id="musicProgressBar" style="background: var(--accent); height: 100%; width: 0%; transition: width 0.3s;"></div></div><div class="workspace-note" id="musicProgressStatus">—</div></div>
         </div>
-        <div class="form-group"><label class="form-label" for="musicPolaritySelect">${LANG==='zh'?'協定極性（僅記錄）':'Protocol polarity (reference only)'}</label><select class="form-select" id="musicPolaritySelect"><option value="Alternating" ${musicState.polarity==='Alternating'?'selected':''}>+/−</option><option value="Positive" ${musicState.polarity==='Positive'?'selected':''}>+→</option></select></div>
-        <div class="form-group"><label class="form-label" for="musicWaveSelect">${LANG==='zh'?'波形':'Waveform'}</label><select class="form-select" id="musicWaveSelect">${['Sharp','Medium','Gentle'].map(w => `<option value="${w}" ${musicState.wave===w?'selected':''}>${w}</option>`).join('')}</select></div>
-        <div class="form-group"><label class="form-label" for="musicDurSlider">${t('music_duration')} · ${LANG==='zh'?'上限':'Maximum'} ${MUSIC_MAX_MINUTES} min</label><div class="slider-row"><input type="range" class="slider" id="musicDurSlider" min="1" max="${MUSIC_MAX_MINUTES}" step="1" value="${musicState.duration}"><div class="slider-value" id="musicDurVal">${musicState.duration} min</div></div></div>
-      </div>
-      <div id="musicProtocolSource" style="display:${musicState.source==='protocol'?'':'none'}">
-        <div class="form-group"><label class="form-label">${t('music_select_protocol')}</label><select class="form-select" id="musicProtocolSelect"></select></div>
-        <div class="info-block" style="font-size: 11px;"><p id="musicProtocolInfo" style="color: var(--text-dim);">—</p></div>
-      </div>
-    </div>
-    <div class="card">
-      <div class="card-title">${t('music_style')}</div>
-      <div class="btn-group" id="musicStyleGroup" style="flex-wrap: wrap; gap: 6px;">
-        <button class="btn-seg ${musicState.style==='ambient'?'active':''}" data-style="ambient">${t('music_style_ambient')}</button>
-        <button class="btn-seg ${musicState.style==='binaural'?'active':''}" data-style="binaural">${t('music_style_binaural')}</button>
-        <button class="btn-seg ${musicState.style==='nature'?'active':''}" data-style="nature">${t('music_style_nature')}</button>
-        <button class="btn-seg ${musicState.style==='silent'?'active':''}" data-style="silent">${t('music_style_silent')}</button>
-      </div>
-      <div style="font-size: 11px; color: var(--text-dim); margin-top: 8px;" id="musicStyleDesc">${t('music_style_desc_' + musicState.style)}</div>
-    </div>
-    <div class="card">
-      <div class="card-title">${t('music_mix')}</div>
-      <div class="form-group"><label class="form-label" for="musicTreatmentSlider">${t('music_treatment_level')} · <span id="musicTreatmentVal">${Math.round(musicState.treatmentLevel*100)}%</span></label><div class="slider-row"><input type="range" class="slider" id="musicTreatmentSlider" min="0" max="100" step="5" value="${Math.round(musicState.treatmentLevel*100)}"><div class="slider-value" id="musicTreatmentValTxt">${Math.round(musicState.treatmentLevel*100)}%</div></div></div>
-      <div class="form-group" style="margin-bottom: 0;"><label class="form-label" for="musicBgSlider">${t('music_bg_level')} · <span id="musicBgVal">${Math.round(musicState.bgLevel*100)}%</span></label><div class="slider-row"><input type="range" class="slider" id="musicBgSlider" min="0" max="60" step="5" value="${Math.round(musicState.bgLevel*100)}"><div class="slider-value" id="musicBgValTxt">${Math.round(musicState.bgLevel*100)}%</div></div></div>
-    </div>
-    <div class="card music-preview-card">
-      <div class="card-title">${LANG==='zh'?'先聽聽看':'Listen before exporting'}</div>
-      <button class="btn-secondary" id="previewMusicBtn" aria-pressed="false">${LANG==='zh'?'▶ 試聽前 20 秒':'▶ Preview first 20 seconds'}</button>
-      <p id="musicPreviewStatus" role="status" style="font-size:12px;line-height:1.7;color:var(--text-dim);margin-top:12px;"></p>
-      <p style="font-size:12px;line-height:1.7;color:var(--text-dim);margin-top:8px;">${LANG==='zh'?'訊號可調至 0%，只保留背景聲。音檔為聆聽用混音；協定極性不會產生直流輸出，音量百分比也不代表微電流或磁場強度。':'Set the signal to 0% for background audio only. This is a listening mix: protocol polarity does not create DC output, and level percentages do not measure electrical current or magnetic field strength.'}</p>
-    </div>
-    <div class="card">
-      <div class="card-title">${t('music_format')}</div>
-      <div class="btn-group" id="musicFormatGroup">
-        <button class="btn-seg ${musicState.format==='wav'?'active':''}" data-fmt="wav">WAV</button>
-        <button class="btn-seg ${musicState.format==='mp3'?'active':''}" data-fmt="mp3">MP3 192k</button>
-      </div>
-      <div style="font-size: 11px; color: var(--text-dim); margin-top: 8px;" id="musicFormatDesc">${musicState.format==='wav'?t('music_format_wav_desc'):t('music_format_mp3_desc')}</div>
-      <div style="margin-top:8px;"><a href="/fsm/studio/vendor/lamejs-1.2.1/NOTICE.txt" target="_blank" rel="noopener">MP3: lamejs / LAME · ${LANG==='zh'?'授權與原始碼':'License and source'}</a></div>
-    </div>
-    <div class="warning-banner info" id="musicSizeEstimate">${t('music_size_estimate')}: <span id="musicSizeVal">~ — MB</span></div>
-    <p id="musicWorkingMemory" style="font-size:12px;line-height:1.7;color:var(--text-dim);margin:0 0 16px;"></p>
-    <button class="btn-primary" id="generateMusicBtn">${t('music_generate')}</button>
-    <div id="musicProgress" style="display: none;">
-      <div class="card"><div class="card-title" id="musicProgressTitle">${t('music_generating')}</div><div style="background: var(--bg); border-radius: var(--radius); height: 8px; overflow: hidden; margin: 12px 0;"><div id="musicProgressBar" style="background: var(--accent); height: 100%; width: 0%; transition: width 0.3s;"></div></div><div style="font-size: 11px; color: var(--text-dim); font-family: var(--mono);" id="musicProgressStatus">—</div></div>
-    </div>
-    <div class="card" id="musicDownload" style="display:none;" aria-live="polite">
-      <p>${LANG==='zh'?'檔案已備妥。如未自動下載，請點選檔名下載：':'Your file is ready. If downloading did not start, select the filename:'}</p>
-      <a class="btn-secondary" id="musicDownloadLink" style="display:inline-block;max-width:100%;overflow-wrap:anywhere;"></a>
+        <div class="card" id="musicDownload" style="display:none;" aria-live="polite">
+          <p>${LANG==='zh'?'檔案已備妥。如未自動下載，請點選檔名下載：':'Your file is ready. If downloading did not start, select the filename:'}</p>
+          <a class="btn-secondary" id="musicDownloadLink"></a>
+        </div>
+      </aside>
     </div>
   `;
   initMusicViewBindings();
@@ -5259,7 +5168,7 @@ function initMusicViewBindings() {
   // Build optgroups: My Protocols → Curated → Reference (deduplicated)
   const groups = [
     custom.length  ? `<optgroup label="── ${LANG==='zh'?'我的協定':'My Protocols'} ──">${
-      custom.map(p => `<option value="${escapeHtml(String(p.id))}">✦ ${escapeHtml(p.name || p.condition || '—')}</option>`).join('')}</optgroup>` : '',
+      custom.map(p => `<option value="${escapeHtml(String(p.id))}">✦ ${escapeHtml(protoDisplayName(p))}</option>`).join('')}</optgroup>` : '',
     curated.length ? `<optgroup label="── ${LANG==='zh'?'精選':'Curated'} ──">${
       curated.map(p => `<option value="${escapeHtml(String(p.id))}">★ ${escapeHtml(protoDisplayName(p))}</option>`).join('')}</optgroup>` : '',
     full.length    ? `<optgroup label="── ${LANG==='zh'?'參考協定':'Reference'} ──">${
@@ -5284,6 +5193,7 @@ function initMusicViewBindings() {
     $('musicFreqAVal').textContent = valid ? v : '—';
     $('musicFreqAName').textContent = valid ? FREQ_A_MAP[v] || '—' : '—';
     if (valid) musicState.freqA = v;
+    updateMusicWorkspaceSummary();
   });
   $('musicFreqBInput').addEventListener('input', e => {
     stopMusicPreview();
@@ -5292,6 +5202,7 @@ function initMusicViewBindings() {
     $('musicFreqBVal').textContent = valid ? v : '—';
     $('musicFreqBName').textContent = valid ? FREQ_B_MAP[v] || '—' : '—';
     if (valid) musicState.freqB = v;
+    updateMusicWorkspaceSummary();
   });
   $('musicPolaritySelect').addEventListener('change', e => { stopMusicPreview(); musicState.polarity = e.target.value; });
   $('musicWaveSelect').addEventListener('change', e => { stopMusicPreview(); musicState.wave = e.target.value; });
@@ -5331,6 +5242,7 @@ function initMusicViewBindings() {
       btn.classList.add('active');
       musicState.style = btn.getAttribute('data-style');
       $('musicStyleDesc').textContent = t('music_style_desc_' + musicState.style);
+      updateMusicWorkspaceSummary();
       // Keep the preferred background level when temporarily selecting signal-only.
       $('musicBgSlider').disabled = musicState.style === 'silent';
     });
@@ -5377,6 +5289,7 @@ function updateMusicProtocolInfo() {
   updateMusicSizeEstimate();
 }
 function updateMusicSizeEstimate() {
+  updateMusicWorkspaceSummary();
   let durMin;
   if (musicState.source === 'manual') durMin = musicState.duration;
   else { const p = getProtocolFromAny(musicState.protocolId); durMin = p ? totalProtocolMinutes(p) : 0; }
@@ -5388,6 +5301,18 @@ function updateMusicSizeEstimate() {
   $('musicWorkingMemory').textContent = LANG==='zh'
     ? `音訊緩衝本身約需 ${memoryMB} MB 記憶體，編碼會另需空間。手機建議先匯出短版；MP3 檔案較小，但不會減少這段音訊緩衝。`
     : `The audio buffer alone needs about ${memoryMB} MB of memory, with more needed for encoding. Start with a short export on a phone; choosing MP3 does not reduce this audio buffer.`;
+}
+
+function updateMusicWorkspaceSummary() {
+  if (!$('musicSummarySource')) return;
+  const protocol = musicState.source === 'protocol' ? getProtocolFromAny(musicState.protocolId) : null;
+  const freqA = Number($('musicFreqAInput').value);
+  const freqB = Number($('musicFreqBInput').value);
+  $('musicSummarySource').textContent = musicState.source === 'manual'
+    ? (isValidFrequency(freqA) && isValidFrequency(freqB) ? `${freqA} / ${freqB} Hz` : (LANG === 'zh' ? '頻率待設定' : 'Set frequencies'))
+    : (protocol ? (LANG === 'zh' ? protocol.name_zh || protocol.name || protocol.name_en : protocol.name_en || protocol.name || protocol.name_zh) || '—' : '—');
+  $('musicSummaryDuration').textContent = (musicState.source === 'manual' ? musicState.duration : protocol ? totalProtocolMinutes(protocol) : 0) + ' min';
+  $('musicSummaryStyle').textContent = t('music_style_' + musicState.style);
 }
 
 function readMusicExportSettings() {

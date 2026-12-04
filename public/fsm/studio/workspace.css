@@ -1,0 +1,114 @@
+/* Member workspaces share the Studio theme tokens in both appearances. */
+.workspace-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.workspace-icon { width: 1.125rem; height: 1.125rem; flex: 0 0 auto; vertical-align: middle; }
+.member-view-heading { margin-bottom: 1.25rem; }
+.member-view-heading h1 { color: var(--text); font-size: clamp(1.5rem, 3vw, 1.875rem); font-weight: 650; line-height: 1.3; letter-spacing: -.025em; }
+.member-view-heading p { max-width: 56rem; margin-top: .5rem; color: var(--text-dim); font-size: .875rem; line-height: 1.7; }
+.workspace-note { color: var(--text-dim); font-size: .875rem; line-height: 1.7; margin-top: .75rem; }
+
+/* The search and create actions remain visible; secondary tools live together. */
+.protocol-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: .625rem; align-items: center; margin: 1rem 0; }
+.protocol-search-field { position: relative; display: flex; align-items: center; min-width: 0; }
+.protocol-search-field > .workspace-icon { position: absolute; left: .875rem; color: var(--text-dim); pointer-events: none; }
+.protocol-search-field .search-input { width: 100%; padding-left: 2.625rem; min-height: 2.875rem; margin: 0; }
+.protocol-toolbar .protocol-new-btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; width: auto; min-height: 2.875rem; margin: 0; padding: .625rem 1rem; font: 600 .875rem/1.5 var(--sans); white-space: nowrap; color: var(--on-accent, var(--bg)); }
+.workspace-more { position: relative; }
+.workspace-more > summary { display: flex; align-items: center; justify-content: center; gap: .375rem; min-height: 2.875rem; padding: .625rem .875rem; list-style: none; border: 1px solid var(--border); border-radius: var(--radius); color: var(--text-dim); background: var(--bg-elev); cursor: pointer; font-size: .875rem; }
+.workspace-more > summary::-webkit-details-marker { display: none; }
+.workspace-more[open] > summary, .workspace-more > summary:hover { border-color: var(--accent); color: var(--accent); }
+.workspace-more-panel { position: absolute; top: calc(100% + .5rem); right: 0; z-index: 35; display: grid; gap: .25rem; width: max-content; min-width: 13.5rem; max-width: min(20rem, calc(100vw - 2rem)); max-height: 65dvh; overflow-y: auto; padding: .5rem; background: var(--bg-elev); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); box-shadow: 0 .75rem 2.5rem rgb(0 0 0 / .18); }
+.workspace-more-panel .btn-secondary { display: flex; align-items: center; justify-content: flex-start; gap: .625rem; width: 100%; padding: .625rem .75rem; border-color: transparent; border-radius: .5rem; background: transparent; font: 400 .875rem/1.5 var(--sans); text-align: left; }
+.workspace-more-panel .btn-secondary:hover { color: var(--accent); background: var(--accent-glow); }
+.workspace-more-panel .protocol-manage-row { display: grid; gap: .25rem; padding-top: .375rem; margin: .375rem 0 0; border-top: 1px solid var(--border); }
+.protocol-source-tabs { margin-bottom: 1rem; }
+#view-protocols .subtab { font-family: var(--sans); }
+#view-protocols .recent-protocols { margin-bottom: 1.25rem; }
+.protocol-browser { display: grid; grid-template-columns: 12.5rem minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+.protocol-filters { position: sticky; top: 1rem; min-width: 0; }
+.protocol-filter-toggle { display: none; }
+.protocol-filter-panel { max-height: max(15rem, calc(100dvh - 19rem)); overflow-y: auto; padding-right: .75rem; scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+.protocol-filter-panel h2 { margin: 0 0 .75rem; color: var(--text-dim); font-size: .875rem; font-weight: 600; }
+.protocol-filter-panel .protocol-folder-strip, .protocol-filter-panel .protocol-category-strip { display: flex; flex-direction: column; align-items: stretch; gap: .25rem; overflow: visible; padding: 0; }
+.protocol-filter-panel .protocol-folder-strip:not(:empty) { padding-bottom: .75rem; margin-bottom: .75rem; border-bottom: 1px solid var(--border); }
+.protocol-filter-panel .cat-chip, .protocol-filter-panel .folder-chip { min-width: 0; width: 100%; min-height: 2.75rem; padding: .625rem .75rem; font: 400 .875rem/1.5 var(--sans); text-align: left; white-space: normal; overflow-wrap: anywhere; background: transparent; color: var(--text-dim); border: 1px solid transparent; border-radius: .5rem; }
+.protocol-filter-panel .cat-chip:hover, .protocol-filter-panel .folder-chip:hover { background: var(--bg-elev); color: var(--text); }
+.protocol-filter-panel .cat-chip.active, .protocol-filter-panel .folder-chip.active { background: var(--accent-glow); color: var(--accent); border-color: var(--border); font-weight: 600; }
+.protocol-results { min-width: 0; }
+#view-protocols .protocol-library-summary { display: flex; flex-wrap: wrap; gap: .5rem 1.125rem; margin: 0 0 1rem; }
+#view-protocols .protocol-library-stat { display: flex; align-items: baseline; gap: .375rem; padding: 0; background: transparent; border: 0; border-radius: 0; }
+#view-protocols .protocol-library-stat strong { color: var(--text); font-size: .875rem; }
+#view-protocols .protocol-library-stat span { color: var(--text-dim); font-size: .8125rem; }
+#view-protocols .batch-toolbar { top: .5rem; }
+#view-protocols .protocol-card { padding: 1rem; }
+#view-protocols .protocol-card-actions .btn-icon { display: inline-flex; align-items: center; gap: .375rem; font-family: var(--sans); padding: .5rem .75rem; }
+#view-protocols .protocol-card-actions [aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+#view-protocols .protocol-group-title { font-size: 1rem; }
+#view-protocols .protocol-group-meta, #view-protocols .protocol-group-icon { font-size: .8125rem; }
+
+/* Edit on the left; preview, file details and export stay together on the right. */
+.music-workspace { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(19rem, 1fr); gap: 1.5rem; align-items: start; }
+.music-editor, .music-output-panel { min-width: 0; }
+.music-workspace .card { padding: 1.25rem; margin-bottom: 1rem; }
+.music-workspace .card-title { font-family: var(--sans); font-size: 1rem; font-weight: 600; letter-spacing: 0; text-transform: none; margin-bottom: 1rem; }
+.music-workspace .form-label { font-family: var(--sans); font-size: .875rem; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--text-dim); }
+.music-workspace .subtab { font-family: var(--sans); }
+.music-workspace .form-input, .music-workspace .form-select { min-width: 0; }
+.music-workspace .freq-card { padding: 1rem; box-shadow: none; }
+.music-workspace .freq-name { font-size: .875rem; line-height: 1.6; }
+.music-workspace .freq-card .freq-input { font-size: 1rem; }
+.music-settings-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.music-duration, .music-background-level { margin-bottom: 0; }
+.music-style-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; }
+.music-style-options .btn-seg { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .625rem; min-height: 5.25rem; padding: .75rem .375rem; font: 400 .875rem/1.4 var(--sans); letter-spacing: 0; }
+.music-style-options .workspace-icon { width: 1.375rem; height: 1.375rem; }
+.music-mix-card .form-group + .form-group { padding-top: 1rem; border-top: 1px solid var(--border); }
+.music-output-panel { position: sticky; top: 1rem; }
+.music-output-panel .music-preview-card { border-color: var(--border-strong); }
+.music-summary { display: grid; gap: .75rem; padding: 0 0 1rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border); }
+.music-summary > div { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 1rem; }
+.music-summary dt { color: var(--text-dim); font-size: .875rem; }
+.music-summary dd { color: var(--text); font-size: .875rem; font-weight: 600; text-align: right; overflow-wrap: anywhere; margin: 0; }
+#musicSummaryDuration { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+#previewMusicBtn { width: 100%; min-height: 3rem; font: 600 .875rem/1.5 var(--sans); border-color: var(--accent); color: var(--accent); background: var(--accent-glow); }
+.music-output-note { margin-bottom: 1rem; }
+.music-export-format { padding-top: 1rem; margin-top: 1rem; border-top: 1px solid var(--border); }
+.music-export-format h3 { margin-bottom: .625rem; }
+.music-size-estimate { display: flex; align-items: center; justify-content: space-between; gap: 1rem; color: var(--text-dim); font-size: .875rem; padding: .875rem 0 0; }
+.music-size-estimate strong { font-family: var(--mono); color: var(--text); font-size: .875rem; }
+#musicWorkingMemory { font-size: .8125rem; margin-bottom: 1rem; }
+#generateMusicBtn { width: 100%; min-height: 3rem; font: 600 .9375rem/1.5 var(--sans); color: var(--on-accent, var(--bg)); }
+.music-license-link { display: block; color: var(--text-dim) !important; font-size: .75rem; line-height: 1.6; margin-top: .875rem; text-align: center; text-underline-offset: .2em; }
+.music-progress-track { height: .5rem; margin: .75rem 0; background: var(--bg); border-radius: var(--radius); overflow: hidden; }
+#musicProgressStatus { font-family: var(--mono); }
+#musicDownload p { font-size: .875rem; line-height: 1.7; }
+#musicDownloadLink { display: block; width: 100%; max-width: 100%; margin-top: .75rem; white-space: normal; overflow-wrap: anywhere; }
+
+@media (max-width: 900px) {
+  .music-workspace { grid-template-columns: minmax(0, 1fr); gap: .25rem; }
+  .music-output-panel { position: static; }
+  .protocol-browser { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .protocol-filters { position: static; }
+  .protocol-filter-toggle { display: inline-flex; align-items: center; gap: .5rem; font-size: .875rem; min-height: 2.75rem; }
+  .protocol-filter-panel { display: none; max-height: none; padding: .875rem; margin-top: .625rem; background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius); }
+  .protocol-filter-panel.is-open { display: block; }
+  .protocol-filter-panel h2 { display: none; }
+  .protocol-filter-panel .protocol-folder-strip, .protocol-filter-panel .protocol-category-strip { flex-direction: row; flex-wrap: wrap; gap: .375rem; }
+  .protocol-filter-panel .cat-chip, .protocol-filter-panel .folder-chip { width: auto; max-width: 100%; border-color: var(--border); }
+}
+@media (max-width: 600px) {
+  .member-view-heading { margin-bottom: 1rem; }
+  .member-view-heading h1 { font-size: 1.375rem; }
+  .protocol-toolbar { grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; margin-top: .75rem; }
+  .protocol-search-field { grid-column: 1 / -1; }
+  .protocol-toolbar .protocol-new-btn { justify-self: start; }
+  .protocol-source-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .375rem; }
+  .protocol-source-tabs .subtab { padding: .625rem .375rem; font-size: .8125rem; white-space: normal; line-height: 1.5; }
+  .music-workspace .card { padding: 1rem; }
+  .music-workspace .freq-display { gap: .625rem; }
+  .music-workspace .freq-card { padding: .75rem; }
+  .music-workspace .freq-card::before { left: .75rem; }
+  .music-workspace .freq-card .freq-input { padding: .5rem; }
+  .music-settings-row { gap: .75rem; }
+  .music-style-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .music-style-options .btn-seg { min-height: 4.25rem; flex-direction: row; padding: .625rem; }
+}
