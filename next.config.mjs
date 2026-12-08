@@ -113,7 +113,7 @@ const nextConfig = {
       // accounts.google.com needed for Google Sign-In button iframe
       "frame-src https://accounts.google.com",
       "object-src 'none'",
-      "base-uri 'self'",
+      "base-uri 'none'",
       "form-action 'self'",
       // Redundant with X-Frame-Options but CSP-native
       "frame-ancestors 'none'",

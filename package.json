@@ -24,7 +24,7 @@
     "add-topic": "ts-node -e \"const fs=require('fs'); const t=JSON.parse(fs.readFileSync('scripts/topics.json')); t.push({slug:process.argv[3], title:process.argv[1], query:process.argv[2], done:false}); fs.writeFileSync('scripts/topics.json', JSON.stringify(t, null, 2));\"",
     "rotate-token": "ts-node scripts/rotate-token.ts",
     "new": "ts-node scripts/new-article.ts",
-    "validate:posts": "tsx scripts/validate-posts.ts",
+    "validate:posts": "node --import tsx scripts/validate-posts.ts",
     "prebuild": "npm run test:security && npm run test:sw && npm run warn:resources && npm run validate:posts && npm run test:seo && npm run test:discovery && npm run test:fsm && npm run test:opd && npm run test:periop && npm run test:resources",
     "test:resources": "node --import tsx --test scripts/rehab-resources.test.ts",
     "warn:resources": "node --import tsx scripts/check-rehab-resource-reviews.ts",
@@ -58,7 +58,7 @@
     "react-dom": "^19.3.1",
     "sharp": "0.35.5",
     "zod": "^4.4.2",
-    "dompurify": "^3.4.17",
+    "dompurify": "^3.5.1",
     "remark-mdx": "3.1.1",
     "remark-parse": "11.0.0",
     "unified": "11.0.5"
@@ -90,6 +90,9 @@
     "postcss": "$postcss",
     "sharp": "0.35.5",
     "postcss-selector-parser": "^7.1.6",
-    "esbuild": "^0.28.1"
+    "esbuild": "^0.28.1",
+    "@joshwooding/vite-plugin-react-docgen-typescript": {
+      "glob": "14.0.8"
+    }
   }
 }
