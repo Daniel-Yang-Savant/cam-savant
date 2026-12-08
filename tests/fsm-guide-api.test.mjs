@@ -20,6 +20,8 @@ function sessionToken(payload = validPayload, secret = fixtureSecret) {
   return encoded + '.' + createHmac('sha256', secret).update('fsm-cookie-session:v2:' + encoded).digest('base64url')
 }
 
+const revocationKey = 'fsm_session_revoked:v1:' + createHmac('sha256', fixtureSecret).update('fsm-session-revocation:v1:' + sessionToken()).digest('base64url')
+
 function harness({ authorizedEmails = fixtureEmail, approvedEmails = [] } = {}) {
   const calls = []
   let approved = approvedEmails
@@ -31,14 +33,14 @@ function harness({ authorizedEmails = fixtureEmail, approvedEmails = [] } = {}) 
     KV_REST_API_TOKEN: 'synthetic-kv-token',
   }
   const context = vm.createContext({
-    applyPagesRateLimit: async () => true, Buffer, TextEncoder, URL, crypto: webcrypto,
+    applyPagesRateLimit: async () => true, Buffer, TextEncoder, URL, AbortSignal, crypto: webcrypto,
     Date: class extends Date { static now() { return now } },
     process: { env }, STUDIO_GUIDE: guide, COURSE_REFERENCE: [], FREQUENCY_GROUPS: [{ id: 'synthetic-frequency-group' }],
     MB_REFERENCE: [{ id: 'synthetic-reference', steps: [] }],
     fetch: async (url, options) => {
       const key = decodeURIComponent(new URL(url).pathname.split('/').at(-1))
       calls.push({ key, options })
-      if (key === membershipStateKey) return { ok: true, json: async () => ({ result: null }) }
+      if (key === membershipStateKey || key === revocationKey) return { ok: true, json: async () => ({ result: null }) }
       if (key === 'approved_emails') {
         if (approved instanceof Error) throw approved
         return { ok: true, json: async () => ({ result: JSON.stringify(approved) }) }
@@ -141,7 +143,7 @@ test('authorized members receive both complete guide locales without loading pro
       assert.ok(section.body.trim())
     }
   }
-  assert.deepEqual(h.calls.map(call => call.key), [membershipStateKey])
+  assert.deepEqual(h.calls.map(call => call.key), [revocationKey, membershipStateKey])
   assert.equal(h.protocolTransforms, 0)
 })
 
@@ -150,14 +152,14 @@ test('KV membership is checked on every guide request and a revoked member recei
   const allowed = await h.request()
   assert.equal(allowed.status, 200)
   assert.ok(allowed.body.guide.zh && allowed.body.guide.en)
-  assert.deepEqual(h.calls.map(call => call.key), [membershipStateKey, 'approved_emails'])
+  assert.deepEqual(h.calls.map(call => call.key), [revocationKey, membershipStateKey, 'approved_emails'])
   assert.equal(h.protocolTransforms, 0)
 
   h.setApproved([])
   const revoked = await h.request()
   assert.equal(revoked.status, 403)
   assert.equal(Object.hasOwn(revoked.body, 'guide'), false)
-  assert.deepEqual(h.calls.map(call => call.key), [membershipStateKey, 'approved_emails', membershipStateKey, 'approved_emails'])
+  assert.deepEqual(h.calls.map(call => call.key), [revocationKey, membershipStateKey, 'approved_emails', revocationKey, membershipStateKey, 'approved_emails'])
   assert.equal(h.protocolTransforms, 0)
 })
 
@@ -167,7 +169,7 @@ test('unapproved membership and unavailable membership storage fail closed', asy
     const response = await h.request()
     assert.equal(response.status, approvedEmails instanceof Error ? 503 : 403)
     assert.equal(Object.hasOwn(response.body, 'guide'), false)
-    assert.deepEqual(h.calls.map(call => call.key), [membershipStateKey, 'approved_emails'])
+    assert.deepEqual(h.calls.map(call => call.key), [revocationKey, membershipStateKey, 'approved_emails'])
     assert.equal(h.protocolTransforms, 0)
   }
 })
@@ -180,7 +182,7 @@ test('the default protected payload does not bundle the guide and retains protoc
   assert.equal(Object.hasOwn(response.body, 'guide'), false)
   assert.equal(Object.hasOwn(response.body.data, 'guide'), false)
   assert.deepEqual(response.body.data.frequency_groups, [{ id: 'synthetic-frequency-group' }])
-  assert.deepEqual(h.calls.map(call => call.key), [membershipStateKey, 'reference_protocols_v3'])
+  assert.deepEqual(h.calls.map(call => call.key), [revocationKey, membershipStateKey, 'reference_protocols_v3'])
   assert.equal(h.protocolTransforms, 1)
 })
 

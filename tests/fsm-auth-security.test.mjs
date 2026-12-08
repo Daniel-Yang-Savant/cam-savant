@@ -29,11 +29,11 @@ function harness(route, { env: overrides = {}, approved = [], google = {}, membe
   let beforeEval
   const rawValue = key => store.has(key) ? JSON.stringify(store.get(key)) : null
   const context = vm.createContext({
-    applyPagesRateLimit: async () => true, Buffer, TextEncoder, URL, createHash, crypto: webcrypto, console: { error() {} },
+    applyPagesRateLimit: async () => true, Buffer, TextEncoder, URL, AbortSignal, createHash, crypto: webcrypto, console: { error() {} },
     Date: class extends Date { static now() { return clock.now } }, process: { env },
     MB_REFERENCE: [protocol], COURSE_REFERENCE: [], FREQUENCY_GROUPS: [], STUDIO_GUIDE: { zh: { title: '說明' }, en: { title: 'Guide' } },
     fetch: async (url, options = {}) => {
-      calls.push({ url, method: options.method || 'GET' })
+      calls.push({ url, method: options.method || 'GET', body: options.body, signal: options.signal })
       const parsed = new URL(url)
       if (parsed.hostname === 'oauth2.googleapis.com') return { ok: true, json: async () => ({ aud: env.GOOGLE_CLIENT_ID, iss: 'https://accounts.google.com', exp: String(now / 1000 + 3600), email: member, email_verified: 'true', name: 'Synthetic member', ...google }) }
       assert.equal(parsed.hostname, 'synthetic-kv.invalid', 'never contact a real service')
@@ -44,6 +44,14 @@ function harness(route, { env: overrides = {}, approved = [], google = {}, membe
       if (fault) return fault
       if (parsed.pathname === '/' && options.method === 'POST') {
         const command = JSON.parse(options.body)
+        if (command[0] === 'SET') {
+          assert.match(command[1], /^fsm_session_revoked:v1:[A-Za-z0-9_-]{43}$/)
+          assert.equal(command[2], '1')
+          assert.equal(command[3], 'PXAT')
+          assert.ok(Number(command[4]) > clock.now)
+          store.set(command[1], 1)
+          return { ok: true, json: async () => ({ result: 'OK' }) }
+        }
         assert.equal(command[0], 'EVAL')
         assert.match(command[1], /redis.call\('MSET', unpack\(updates\)\)/)
         const count = Number(command[2])
@@ -283,7 +291,7 @@ test('membership outages and missing membership configuration return 503 without
     const h = harness(route, { ...settings, env: { AUTHORIZED_EMAILS: '', ...settings.env } })
     const response = await h.request()
     assert.equal(response.status, 503, route)
-    assert.equal(response.body.code, 'membership_verification_unavailable')
+    assert.equal(response.body.code, settings.membershipUnavailable ? 'membership_verification_unavailable' : 'session_verification_unavailable')
     assert.equal(Object.hasOwn(response.body, 'protocols'), false)
     assert.equal(Object.hasOwn(response.body, 'data'), false)
     assert.equal(h.calls.some(call => call.method === 'POST'), false)
@@ -295,7 +303,7 @@ test('ordinary users cannot manage approvals or overwrite shared reference proto
     const h = harness(route)
     const response = await h.request({ method: 'POST', body: { protocols: [protocol], action: 'approve', email: member } })
     assert.equal(response.status, 403)
-    assert.deepEqual(h.calls.map(call => decodeURIComponent(new URL(call.url).pathname.split('/').at(-1))), [`fsm_membership_state:v1:${member}`])
+    assert.deepEqual(h.calls.map(call => decodeURIComponent(new URL(call.url).pathname.split('/').at(-1))), [await h.context.sessionRevocationKey(token()), `fsm_membership_state:v1:${member}`])
   }
 })
 
@@ -414,7 +422,7 @@ test('session restore returns only a verified profile; bearer-only and legacy se
   assert.equal((await revoked.request()).status, 403)
 })
 
-test('same-origin logout clears the HttpOnly cookie even when the session, membership or config is unavailable', async () => {
+test('same-origin logout clears an absent cookie even when signing configuration is unavailable', async () => {
   const h = harness('fsm-logout', { env: { SESSION_SECRET: undefined } })
   const response = await h.request({ method: 'POST', bearer: null })
   assert.equal(response.status, 200)
@@ -423,6 +431,10 @@ test('same-origin logout clears the HttpOnly cookie even when the session, membe
   for (const attribute of ['HttpOnly', 'Secure', 'SameSite=Lax', 'Max-Age=0']) assert.ok(response.headers['set-cookie'].includes(attribute))
   assert.equal(h.calls.length, 0)
   assert.equal((await h.request({ method: 'GET' })).status, 405)
+  const retryable = await h.request({ method: 'POST', bearer: token() })
+  assert.equal(retryable.status, 503)
+  assert.equal(retryable.body.code, 'session_configuration_unavailable')
+  assert.equal(retryable.headers['set-cookie'], undefined)
 })
 
 test('a cookie account change cannot read or overwrite the old tab profile data', async () => {
@@ -486,4 +498,131 @@ test('verified members have separate account-and-IP rate scopes while sign-in an
   callback.context.applyPagesRateLimit = capture
   assert.equal((await callback.request({ body: { credential, g_csrf_token: 'synthetic-csrf' }, cookies: { g_csrf_token: 'synthetic-csrf' } })).status, 200)
   assert.deepEqual(scopes.slice(2).map(value => value.scope), ['fsm-sign-in', 'fsm-google-callback'])
+})
+
+
+test('logout revokes an opaque per-cookie marker until the original expiry, including legacy v2 cookies', async () => {
+  const h = harness('fsm-logout')
+  const legacy = token()
+  const first = await h.context.createSessionToken(member)
+  const second = await h.context.createSessionToken(member)
+  assert.notEqual(first, second, 'same-millisecond sign-ins need independent revocation identities')
+  for (const bearer of [legacy, first]) {
+    const marker = await h.context.sessionRevocationKey(bearer)
+    assert.match(marker, /^fsm_session_revoked:v1:[A-Za-z0-9_-]{43}$/)
+    assert.ok(!marker.includes(member) && !marker.includes(bearer))
+    const result = await h.request({ method: 'POST', bearer })
+    assert.equal(result.status, 200)
+    assert.match(result.headers['set-cookie'], /Max-Age=0/)
+    const command = JSON.parse(h.calls.at(-1).body)
+    const payload = JSON.parse(Buffer.from(bearer.split('.')[0], 'base64url'))
+    assert.deepEqual(command, ['SET', marker, '1', 'PXAT', String(payload.exp)])
+    assert.equal(h.store.get(marker), 1)
+    assert.ok(h.calls.at(-1).signal instanceof AbortSignal)
+    for (const route of [...protectedRoutes, 'fsm-session']) {
+      const api = harness(route, { sharedStore: h.store })
+      const replay = await api.request({ bearer, body: { resource: 'guide' } })
+      assert.equal(replay.status, 401, route)
+      assert.equal(replay.body.code, 'session_revoked')
+      assert.equal(api.calls.length, 1, 'no membership or protected data is read after revocation')
+      assert.equal(api.calls[0].method, 'GET')
+    }
+  }
+  const other = harness('fsm-session', { sharedStore: h.store })
+  assert.equal((await other.request({ bearer: second })).status, 200, 'another session remains valid')
+  assert.equal(h.calls.every(call => call.method === 'POST'), true, 'sign-out does not depend on membership reads')
+})
+
+test('session revocation lookup fails closed on outage or malformed markers', async () => {
+  for (const fault of [
+    new Error('Synthetic storage outage'),
+    { ok: false, json: async () => ({}) },
+    { ok: true, json: async () => ({}) },
+    { ok: true, json: async () => ({ error: 'Unavailable', result: null }) },
+    ...['0', 'null', 1, {}, false].map(result => ({ ok: true, json: async () => ({ result }) })),
+  ]) {
+    const h = harness('fsm-session')
+    h.faults.set(await h.context.sessionRevocationKey(token()), fault)
+    const response = await h.request()
+    assert.equal(response.status, 503)
+    assert.equal(response.body.code, 'session_verification_unavailable')
+    assert.equal(h.calls.length, 1)
+    assert.equal(Object.hasOwn(response.body, 'email'), false)
+  }
+})
+
+test('logout requires acknowledgement and retains its cookie on outage so the same session can be retried', async () => {
+  for (const fault of [
+    new Error('Synthetic write outage'),
+    { ok: false, json: async () => ({}) },
+    { ok: true, json: async () => ({}) },
+    { ok: true, json: async () => ({ result: null }) },
+    { ok: true, json: async () => ({ error: 'Read only', result: 'OK' }) },
+  ]) {
+    const h = harness('fsm-logout')
+    h.faults.set('', fault)
+    const failed = await h.request({ method: 'POST' })
+    assert.equal(failed.status, 503)
+    assert.equal(failed.body.code, 'session_revocation_unavailable')
+    assert.equal(failed.headers['set-cookie'], undefined)
+    h.faults.delete('')
+    const retry = await h.request({ method: 'POST' })
+    assert.equal(retry.status, 200)
+    assert.match(retry.headers['set-cookie'], /Max-Age=0/)
+    assert.equal(h.store.get(await h.context.sessionRevocationKey(token())), 1)
+  }
+  const h = harness('fsm-logout')
+  assert.equal((await h.request({ method: 'POST', headers: { 'x-fsm-account': 'different@example.invalid' } })).status, 409)
+  assert.equal(h.calls.length, 0)
+})
+
+test('legacy personal protocol reads distinguish missing/empty data from storage failure or corruption', async () => {
+  const key = `my_protocols:${member}`
+  for (const fault of [
+    new Error('Synthetic read failure'),
+    { ok: false, json: async () => ({}) },
+    { ok: true, json: async () => ({}) },
+    { ok: true, json: async () => ({ error: 'Read failure', result: null }) },
+    ...['not-json', '{}', 'null', 'false', JSON.stringify(Array(501).fill(protocol))].map(result => ({ ok: true, json: async () => ({ result }) })),
+  ]) {
+    const h = harness('my-protocols')
+    h.faults.set(key, fault)
+    const response = await h.request()
+    assert.equal(response.status, 503)
+    assert.equal(Object.hasOwn(response.body, 'protocols'), false)
+    assert.equal(h.calls.some(call => call.method === 'POST'), false)
+  }
+  for (const saved of [undefined, [], [protocol], JSON.stringify([protocol])]) {
+    const h = harness('my-protocols')
+    if (saved !== undefined) h.store.set(key, saved)
+    const response = await h.request()
+    assert.equal(response.status, 200)
+    assert.deepEqual(response.body.protocols, saved === undefined || Array.isArray(saved) && !saved.length ? [] : [protocol])
+    assert.equal(h.calls.some(call => call.method === 'POST'), false)
+  }
+})
+
+test('legacy personal protocol writes validate bounds and report unacknowledged saves as failures', async () => {
+  for (const fault of [
+    new Error('Synthetic write failure'),
+    { ok: false, json: async () => ({}) },
+    { ok: true, json: async () => ({}) },
+    { ok: true, json: async () => ({ result: null }) },
+    { ok: true, json: async () => ({ error: 'No write permission', result: 'OK' }) },
+  ]) {
+    const h = harness('my-protocols')
+    h.faults.set(`my_protocols:${member}`, fault)
+    const response = await h.request({ method: 'POST', body: { protocols: [protocol] } })
+    assert.equal(response.status, 503)
+    assert.notEqual(response.body.ok, true)
+  }
+  for (const protocols of [[null], [{}], [[protocol]], [{ ...protocol, id: ' ' }], [{ ...protocol, steps: {} }], Array(501).fill(protocol)]) {
+    const h = harness('my-protocols')
+    assert.equal((await h.request({ method: 'POST', body: { protocols } })).status, 400)
+    assert.equal(h.calls.some(call => call.method === 'POST'), false)
+  }
+  const h = harness('my-protocols')
+  assert.equal((await h.request({ method: 'POST', body: { protocols: [{ ...protocol, notes: 'a'.repeat(1_000_000) }] } })).status, 413)
+  assert.equal(h.calls.some(call => call.method === 'POST'), false)
+  assert.equal((await h.request({ method: 'POST', body: { protocols: [] } })).status, 200)
 })

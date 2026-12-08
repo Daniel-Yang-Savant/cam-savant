@@ -146,6 +146,9 @@ function routeHarness(file, settings) {
       if (name === 'next/server') return { NextResponse }
       if (name === '@/lib/rate-limit') return shared
       if (name === '@/lib/safe-frontmatter') return safeFrontmatter
+      // These cases isolate request protection for an authenticated administrator.
+      // Actual signed/expired/absent sessions are exercised in admin-auth.test.ts.
+      if (name === '@/lib/admin-api-auth') return { requireAdminApiSession: async () => null, ADMIN_API_CACHE_HEADERS: { 'Cache-Control': 'private, no-store' } }
       if (name === '@/lib/admin-auth') return { ADMIN_COOKIE_NAME: 'admin_token', ADMIN_SESSION_MAX_AGE_SECONDS: 21600, createAdminSession: async () => 'synthetic-signed-session' }
       if (name === '@/lib/periop-auth') return { getPeriopSigningSecret: () => 'synthetic-private-key', createPeriopQrGrant: async () => ({ grant: 'synthetic-grant', expiresAt: Date.now() / 1000 + 600 }) }
       if (name === 'fs') return fsStub

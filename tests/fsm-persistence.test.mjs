@@ -40,11 +40,11 @@ function studio({ protocols = [protocol('existing')], favorites = ['reference-1'
     fetch: async (url, options = {}) => {
       requests.push({ url, options })
       if (url.endsWith('/fsm-session')) return jsonResponse({ authorized: true, email })
-      if (url.endsWith('/fsm-logout')) return jsonResponse({ ok: true })
       if (fetchOverride) {
         const response = await fetchOverride(url, options)
         if (response) return response
       }
+      if (url.endsWith('/fsm-logout')) return jsonResponse({ ok: true })
       if (url.endsWith('/protected-data')) return jsonResponse({ data: { channel_a: [], channel_b: [], curated: [], full: [] } })
       if (url.endsWith('/protocols') && options.method !== 'POST') return jsonResponse({ protocols, favorite_protocol_ids: favorites })
       return jsonResponse({ ok: true })
@@ -121,6 +121,21 @@ test('a late response after logout cannot restore another session data', async (
   assert.equal(app.run('personalSync.ready'), false)
 })
 
+test('failed server logout locks local data immediately and warns that server sign-out must be retried', async () => {
+  const app = studio({ fetchOverride: url => url.endsWith('/fsm-logout') ? jsonResponse({ code: 'session_revocation_unavailable' }, 503) : null })
+  await flush()
+  assert.equal(app.run('USER_PROTOCOLS[0].id'), 'existing')
+  await app.run('auth.logout()')
+  assert.equal(app.run('auth.user'), null)
+  assert.equal(app.run('USER_PROTOCOLS'), null)
+  assert.equal(app.run('personalSync.ready'), false)
+  assert.equal(app.entries.has('fsm_auth'), false)
+  assert.ok(app.entries.has('fsm_auth_event'), 'other tabs are notified before the network result')
+  assert.match(app.element('gateError').textContent, /伺服器登出未完成|server sign-out did not complete/)
+  const request = app.requests.find(request => request.url.endsWith('/fsm-logout'))
+  assert.equal(request.options.headers['X-FSM-Account'], 'audit@example.invalid')
+})
+
 async function apiHandler({ kvResponses, method = 'GET', body }) {
   const calls = []
   let response
@@ -129,10 +144,11 @@ async function apiHandler({ kvResponses, method = 'GET', body }) {
   const key = await webcrypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
   const signature = Buffer.from(await webcrypto.subtle.sign('HMAC', key, new TextEncoder().encode('fsm-cookie-session:v2:' + payload))).toString('base64url')
   const context = vm.createContext({
-    applyPagesRateLimit: async () => true, Buffer, TextEncoder, URL, crypto: webcrypto, console: { error() {} },
+    applyPagesRateLimit: async () => true, Buffer, TextEncoder, URL, AbortSignal, crypto: webcrypto, console: { error() {} },
     process: { env: { NODE_ENV: 'production', SESSION_SECRET: secret, AUTHORIZED_EMAILS: 'audit@example.invalid', KV_REST_API_URL: 'https://synthetic.invalid', KV_REST_API_TOKEN: 'fake-kv-token' } },
     fetch: async (url, options = {}) => {
-      if (decodeURIComponent(new URL(url).pathname.split('/').at(-1)) === 'fsm_membership_state:v1:audit@example.invalid') {
+      const key = decodeURIComponent(new URL(url).pathname.split('/').at(-1));
+      if (key === 'fsm_membership_state:v1:audit@example.invalid' || key.startsWith('fsm_session_revoked:v1:')) {
         return jsonResponse({ result: null });
       }
       calls.push({ url, options })

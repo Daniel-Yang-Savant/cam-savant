@@ -16,7 +16,19 @@ const record = (id = 'record_1', patch = {}) => ({
 })
 const plain = value => JSON.parse(JSON.stringify(value))
 const flush = () => new Promise(resolve => setImmediate(resolve))
-function harness({ entries = new Map(), email = 'a@example.invalid', confirm = () => true, clock, fetchOverride } = {}) {
+function recordLocks() {
+  const active = new Set();
+  return { async request(name, options, callback) {
+    assert.equal(name, 'cam-savant-fsm-record-storage-v1');
+    assert.equal(options.mode, 'exclusive');
+    assert.equal(options.ifAvailable, true, 'a suspended tab must not leave the editor waiting');
+    if (active.has(name)) return callback(null);
+    active.add(name);
+    try { return await callback({ name, mode: 'exclusive' }); }
+    finally { active.delete(name); }
+  } };
+}
+function harness({ entries = new Map(), email = 'a@example.invalid', confirm = () => true, clock, fetchOverride, locks = recordLocks() } = {}) {
   const elements = new Map(), windowEvents = new Map(), documentEvents = new Map(), requests = [], alerts = [], timers = new Map()
   let timerId = 0
   const element = id => {
@@ -37,7 +49,7 @@ function harness({ entries = new Map(), email = 'a@example.invalid', confirm = (
     window: { location: { hash: '', pathname: '/fsm/studio/', search: '' }, addEventListener(type, handler) { windowEvents.set(type, handler) } },
     document: { getElementById: element, querySelectorAll: () => [], querySelector: selector => selector.startsWith('.tab[data-view=') ? element('tab') : null, addEventListener(type, listener) { if (!documentEvents.has(type)) documentEvents.set(type, []); documentEvents.get(type).push(listener) }, documentElement: { style: { setProperty() {} } } },
     localStorage, sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} },
-    navigator: { userAgent: 'synthetic-test', mediaSession: null },
+    navigator: { userAgent: 'synthetic-test', mediaSession: null, locks },
     Date: clock ? class extends Date { static now() { return clock.now } } : Date,
     setTimeout: clock ? (callback, delay) => { const id = ++timerId; timers.set(id, { callback, delay }); return id } : setTimeout,
     clearTimeout: clock ? id => timers.delete(id) : clearTimeout,
@@ -142,7 +154,7 @@ test('reload and logout lock ciphertext; wrong password and copying a vault to a
   assert.equal(reloaded.run('recordsAreUnlocked()'), false)
 })
 
-test('logout/account replacement cancels an asynchronous unlock and another tab changes lock immediately', async () => {
+test('account replacement cancels asynchronous unlock while file conflicts preserve recoverable temporary records', async () => {
   const app = harness()
   await app.run('auth.ready')
   const pending = app.run('unlockRecordsVault('+JSON.stringify(passphrase)+','+JSON.stringify(passphrase)+')')
@@ -153,8 +165,9 @@ test('logout/account replacement cancels an asynchronous unlock and another tab 
   await app.unlock()
   await app.save([record()])
   app.windowEvents.get('storage')({ key: 'fsm_records_vault_v1:b@example.invalid' })
-  assert.equal(app.run('recordsAreUnlocked()'), false)
-  assert.equal(app.run('recordVault.records.length'), 0)
+  assert.equal(app.run('recordsAreUnlocked()'), true)
+  assert.equal(app.run('recordVault.memoryOnly'), true)
+  assert.equal(app.run('recordVault.records.length'), 1)
 })
 
 test('an in-flight encrypted save cannot restore records or write after logout', async () => {
@@ -179,7 +192,9 @@ test('another tab vault revision and storage quota failures preserve the previou
   assert.equal(app.entries.get('fsm_records_vault_v1:a@example.invalid'), previous)
   app.entries.set('fsm_records_vault_v1:a@example.invalid', previous + ' ')
   await assert.rejects(app.save([]), /另一個分頁/)
-  assert.equal(app.run('recordsAreUnlocked()'), false)
+  assert.equal(app.run('recordsAreUnlocked()'), true)
+  assert.equal(app.run('recordVault.memoryOnly'), true)
+  assert.equal(app.run('loadSessions()[0].id'), 'record_1')
 })
 
 test('backup schema rejects malformed ids, dates, ratings, steps, oversized text and duplicate records', () => {
@@ -476,4 +491,80 @@ test('trusted activity extends the idle window and a throttled background timer 
   app.documentEvents.get('visibilitychange').forEach(listener => listener({}))
   assert.equal(app.run('recordsAreUnlocked()'), false)
   assert.equal(app.run('auth.isAuthed()'), true)
+})
+
+
+test('cross-tab writes use an exclusive lock and a busy lock keeps the losing tab form and records intact', async () => {
+  const entries = new Map(), locks = recordLocks();
+  const first = harness({ entries, locks }), second = harness({ entries, locks });
+  await first.unlock(); await first.save([record('original')]); await second.unlock();
+  second.run('openSessionModal(loadSessions()[0])');
+  second.element('sessionNotes').value = 'Unsubmitted local edit';
+  const saved = first.save([record('first-writer')]);
+  await assert.rejects(second.save([record('second-writer')]), /另一個分頁正在/);
+  assert.equal(second.run('recordsAreUnlocked()'), true);
+  assert.equal(second.run('loadSessions()[0].id'), 'original');
+  assert.equal(second.element('sessionNotes').value, 'Unsubmitted local edit');
+  assert.equal(second.element('sessionModal').classList.contains('show'), true);
+  assert.equal(second.run('recordVault.saving'), false);
+  await saved;
+  const restored = harness({ entries, locks }); await restored.unlock();
+  assert.equal(restored.run('loadSessions()[0].id'), 'first-writer');
+})
+
+test('legacy migration shares the write lock and cannot delete plaintext while another tab saves', async () => {
+  const legacy = JSON.stringify([record('legacy')]);
+  const entries = new Map([['fsm_sessions_v1', legacy]]), locks = recordLocks();
+  const first = harness({ entries, locks }), second = harness({ entries, locks });
+  await first.unlock(); await second.unlock();
+  const saved = first.save([record('newer')]);
+  await assert.rejects(second.run('migrateLegacyRecords()'), /另一個分頁正在/);
+  assert.equal(entries.get('fsm_sessions_v1'), legacy);
+  assert.equal(entries.has('fsm_records_legacy_archive_v1:a@example.invalid'), false);
+  assert.equal(entries.has('fsm_records_legacy_owner_v1'), false);
+  await saved;
+})
+
+test('unsupported locking keeps an explicit memory-only workspace without changing encrypted or legacy files', async () => {
+  const original = harness(); await original.unlock(); await original.save([record('saved')]);
+  original.entries.set('fsm_sessions_v1', JSON.stringify([record('legacy')]));
+  const before = JSON.stringify([...original.entries]);
+  const app = harness({ entries: original.entries, locks: null, confirm: () => false });
+  await app.unlock();
+  assert.equal(app.run('recordVault.memoryOnly'), true);
+  await app.save([record('temporary')]);
+  assert.equal(app.run('loadSessions()[0].id'), 'temporary');
+  assert.equal(JSON.stringify([...original.entries]), before);
+  await assert.rejects(app.run('migrateLegacyRecords()'), /暫存模式/);
+  assert.equal(JSON.stringify([...original.entries]), before);
+  app.run('renderRecordsView()');
+  assert.match(app.element('view-records').innerHTML, /本次暫存模式/);
+  let prevented = false;
+  app.windowEvents.get('beforeunload')({ preventDefault() { prevented = true; }, returnValue: undefined });
+  assert.equal(prevented, true);
+  app.element('lockRecordsBtn').listeners.click[0]();
+  assert.equal(app.run('recordsAreUnlocked()'), true, 'cancelled clearing keeps temporary records');
+  const fresh = harness({ locks: null });
+  await fresh.unlock(); await fresh.save([record('new-temporary')]);
+  assert.equal(fresh.run('loadSessions()[0].id'), 'new-temporary');
+  assert.equal(fresh.entries.has('fsm_records_vault_v1:a@example.invalid'), false);
+})
+
+
+test('a storage update preserves dirty temporary records and form values while actual logout still clears them', async () => {
+  const app = harness({ locks: null });
+  await app.unlock(); await app.save([record('temporary')]);
+  app.run('openSessionModal(loadSessions()[0])');
+  app.element('sessionNotes').value = 'Unsaved form value';
+  app.entries.set('fsm_records_vault_v1:a@example.invalid', 'other-tab-ciphertext');
+  app.windowEvents.get('storage')({ key: 'fsm_records_vault_v1:a@example.invalid' });
+  assert.equal(app.run('loadSessions()[0].id'), 'temporary');
+  assert.equal(app.element('sessionNotes').value, 'Unsaved form value');
+  assert.equal(app.element('sessionModal').classList.contains('show'), true);
+  assert.equal(app.run('recordVault.memoryOnly'), true);
+  await app.save([record('recovered-form', { notes: 'Unsaved form value' })]);
+  assert.equal(app.entries.get('fsm_records_vault_v1:a@example.invalid'), 'other-tab-ciphertext');
+  app.windowEvents.get('storage')({ key: 'fsm_auth_event' });
+  assert.equal(app.run('recordVault.records.length'), 0);
+  assert.equal(app.element('sessionNotes').value, '');
 })
