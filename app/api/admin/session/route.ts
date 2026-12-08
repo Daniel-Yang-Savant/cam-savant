@@ -1,6 +1,10 @@
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
+import { requireAdminApiSession } from '@/lib/admin-api-auth'
 
-export function GET() {
+export async function GET(request: NextRequest) {
+  const denied = await requireAdminApiSession(request)
+  if (denied) return denied
+
   return NextResponse.json(
     { authenticated: true },
     {
