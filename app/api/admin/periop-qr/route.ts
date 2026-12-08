@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createPeriopQrGrant, getPeriopSigningSecret } from '@/lib/periop-auth'
 import { checkRateLimit, getClientIp, isAllowedWriteOrigin, rateLimitError } from '@/lib/rate-limit'
+import { requireAdminApiSession } from '@/lib/admin-api-auth'
 
 export async function POST(request: NextRequest) {
+  const denied = await requireAdminApiSession(request)
+  if (denied) return denied
+
   if (!isAllowedWriteOrigin(request.headers, request.nextUrl.origin)) {
     return NextResponse.json({ error: 'Invalid request origin' }, { status: 403 })
   }
