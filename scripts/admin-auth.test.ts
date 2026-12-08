@@ -125,14 +125,21 @@ describe('administrator sessions', { concurrency: false }, () => {
   })
 })
 
-describe('article file boundaries', { concurrency: false }, () => {
+describe('admin API authorization and article file boundaries', { concurrency: false }, () => {
   let getArticle: typeof import('../app/api/admin/articles/[slug]/route').GET
   let putArticle: typeof import('../app/api/admin/articles/[slug]/route').PUT
+  let getArticles: typeof import('../app/api/admin/articles/route').GET
+  let getSession: typeof import('../app/api/admin/session/route').GET
+  let generateQr: typeof import('../app/api/admin/periop-qr/route').POST
+  let adminSession: string
   let fixtureDirectory: string
   let postsDirectory: string
   let restoreRateLimit = () => {}
+  const originalSecret = process.env.ADMIN_SECRET
 
   before(async () => {
+    process.env.ADMIN_SECRET = SECRET
+    adminSession = await createAdminSession(SECRET)
     restoreRateLimit = installRateLimitFixture()
     fixtureDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'cam-savant-admin-security-'))
     postsDirectory = path.join(fixtureDirectory, 'content', 'posts')
@@ -141,12 +148,13 @@ describe('article file boundaries', { concurrency: false }, () => {
     fs.writeFileSync(path.join(fixtureDirectory, 'AGENTS.md'), 'private fixture')
     fs.writeFileSync(path.join(fixtureDirectory, 'content', 'posts-backup', 'private.md'), 'sibling fixture')
     fs.writeFileSync(path.join(postsDirectory, 'existing.mdx'), '# Existing article')
-    fs.symlinkSync(path.join(fixtureDirectory, 'AGENTS.md'), path.join(postsDirectory, 'linked.md'))
-    fs.symlinkSync(path.join(fixtureDirectory, 'missing.md'), path.join(postsDirectory, 'broken.md'))
     const originalDirectory = process.cwd()
     try {
       process.chdir(fixtureDirectory)
       ;({ GET: getArticle, PUT: putArticle } = await import('../app/api/admin/articles/[slug]/route'))
+      ;({ GET: getArticles } = await import('../app/api/admin/articles/route'))
+      ;({ GET: getSession } = await import('../app/api/admin/session/route'))
+      ;({ POST: generateQr } = await import('../app/api/admin/periop-qr/route'))
     } finally {
       process.chdir(originalDirectory)
     }
@@ -154,6 +162,8 @@ describe('article file boundaries', { concurrency: false }, () => {
 
   after(() => {
     restoreRateLimit()
+    if (originalSecret === undefined) delete process.env.ADMIN_SECRET
+    else process.env.ADMIN_SECRET = originalSecret
     fs.rmSync(fixtureDirectory, { recursive: true, force: true })
   })
 
@@ -161,14 +171,61 @@ describe('article file boundaries', { concurrency: false }, () => {
     return { params: Promise.resolve({ slug }) }
   }
 
-  function putRequest(body: unknown) {
-    return new NextRequest(`${ORIGIN}/api/admin/articles/fixture`, {
-      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  function getRequest(slug = 'fixture') {
+    return new NextRequest(`${ORIGIN}/api/admin/articles/${slug}`, {
+      headers: { cookie: `${ADMIN_COOKIE_NAME}=${adminSession}` },
     })
   }
 
+  function putRequest(body: unknown) {
+    return new NextRequest(`${ORIGIN}/api/admin/articles/fixture`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json', cookie: `${ADMIN_COOKIE_NAME}=${adminSession}` }, body: JSON.stringify(body),
+    })
+  }
+
+  test('admin APIs reject absent, unsigned, forged and expired sessions without the proxy', async () => {
+    const expired = await createAdminSession(SECRET, Date.now() - (ADMIN_SESSION_MAX_AGE_SECONDS + 1) * 1000)
+    const forged = await createAdminSession('different-synthetic-private-key')
+    const original = fs.readFileSync(path.join(postsDirectory, 'existing.mdx'), 'utf8')
+    for (const cookie of [undefined, SECRET, forged, expired]) {
+      const headers: Record<string, string> = cookie ? { cookie: `${ADMIN_COOKIE_NAME}=${cookie}` } : {}
+      for (const [route, method, invoke] of [
+        ['/api/admin/session', 'GET', getSession],
+        ['/api/admin/articles', 'GET', getArticles],
+        ['/api/admin/articles/existing', 'GET', (request: NextRequest) => getArticle(request, params('existing'))],
+        ['/api/admin/articles/existing', 'PUT', (request: NextRequest) => putArticle(request, params('existing'))],
+        ['/api/admin/periop-qr', 'POST', generateQr],
+      ] as const) {
+        const response = await invoke(new NextRequest(`${ORIGIN}${route}`, {
+          method, headers,
+          ...(method === 'PUT' ? { body: JSON.stringify({ content: '# Unauthorized replacement' }) } : {}),
+        }))
+        assert.equal(response.status, 401, `${method} ${route}`)
+        assert.deepEqual(await response.json(), { error: 'Unauthorized' })
+        assert.match(response.headers.get('cache-control') ?? '', /private.*no-store/)
+      }
+      assert.equal(fs.readFileSync(path.join(postsDirectory, 'existing.mdx'), 'utf8'), original)
+    }
+  })
+
+  test('direct session checks accept a signed admin and reject missing or rotated configuration', async () => {
+    assert.deepEqual(await (await getSession(getRequest())).json(), { authenticated: true })
+    try {
+      delete process.env.ADMIN_SECRET
+      assert.equal((await getSession(getRequest())).status, 401)
+      process.env.ADMIN_SECRET = 'rotated-synthetic-private-key'
+      assert.equal((await getSession(getRequest())).status, 401)
+    } finally {
+      process.env.ADMIN_SECRET = SECRET
+    }
+  })
+
   test('valid article reads, updates and .md creation still work', async () => {
-    const read = await getArticle(new NextRequest(`${ORIGIN}/api/admin/articles/existing`), params('existing'))
+    const listing = await getArticles(getRequest())
+    assert.equal(listing.status, 200)
+    assert.deepEqual((await listing.json()).map((article: { slug: string }) => article.slug), ['existing'])
+    assert.match(listing.headers.get('cache-control') ?? '', /private.*no-store/)
+    const read = await getArticle(getRequest('existing'), params('existing'))
     assert.equal(read.status, 200)
     assert.equal((await read.json()).content, '# Existing article')
     const update = await putArticle(putRequest({ content: '# Updated article' }), params('existing'))
@@ -181,7 +238,7 @@ describe('article file boundaries', { concurrency: false }, () => {
 
   test('traversal and encoded traversal are rejected for both reads and writes', async () => {
     for (const slug of ['../../AGENTS', '../posts-backup/private', '..%2F..%2FAGENTS', 'x/../../AGENTS', '..\\..\\AGENTS', 'test\0']) {
-      const read = await getArticle(new NextRequest(`${ORIGIN}/api/admin/articles/fixture`), params(slug))
+      const read = await getArticle(getRequest(), params(slug))
       assert.equal(read.status, 400)
       assert.equal((await putArticle(putRequest({ content: 'malicious replacement' }), params(slug))).status, 400)
     }
@@ -190,11 +247,13 @@ describe('article file boundaries', { concurrency: false }, () => {
   })
 
   test('only article extensions are accepted and symlinks cannot expose or overwrite other files', async () => {
+    fs.symlinkSync(path.join(fixtureDirectory, 'AGENTS.md'), path.join(postsDirectory, 'linked.md'))
+    fs.symlinkSync(path.join(fixtureDirectory, 'missing.md'), path.join(postsDirectory, 'broken.md'))
     for (const ext of ['.ts', '.js', '.md/../../escape', null, 123]) {
       assert.equal((await putArticle(putRequest({ content: 'malicious', ext }), params('new'))).status, 400)
     }
     for (const slug of ['linked', 'broken']) {
-      assert.equal((await getArticle(new NextRequest(`${ORIGIN}/api/admin/articles/${slug}`), params(slug))).status, 403)
+      assert.equal((await getArticle(getRequest(slug), params(slug))).status, 403)
       assert.equal((await putArticle(putRequest({ content: 'malicious' }), params(slug))).status, 403)
     }
     assert.equal(fs.readFileSync(path.join(fixtureDirectory, 'AGENTS.md'), 'utf8'), 'private fixture')

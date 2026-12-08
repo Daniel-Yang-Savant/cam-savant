@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { NextRequest } from 'next/server'
+import { ADMIN_COOKIE_NAME, createAdminSession } from '../lib/admin-auth'
 import { hemophiliaTemplates } from '../lib/opd-hemophilia'
 import { GET } from '../app/api/admin/opd/templates/route'
 
@@ -94,8 +96,14 @@ test('hemophilia source and review metadata accompanies each clinical template',
   }
 })
 
-test('admin API exposes the complete hemophilia O/P library without caching or replacing existing libraries', async () => {
-  const response = GET()
+test('admin API exposes the complete hemophilia O/P library without caching or replacing existing libraries', async (t) => {
+  const originalSecret = process.env.ADMIN_SECRET
+  t.after(() => { if (originalSecret === undefined) delete process.env.ADMIN_SECRET; else process.env.ADMIN_SECRET = originalSecret })
+  process.env.ADMIN_SECRET = 'synthetic-hemophilia-admin-private-secret'
+  const session = await createAdminSession(process.env.ADMIN_SECRET)
+  const response = await GET(new NextRequest('https://opd.example.test/api/admin/opd/templates', {
+    headers: { cookie: `${ADMIN_COOKIE_NAME}=${session}` },
+  }))
   assert.equal(response.status, 200)
   assert.equal(response.headers.get('Cache-Control'), 'private, no-store, max-age=0, must-revalidate')
   const data = await response.json()

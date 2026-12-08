@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { NextRequest } from 'next/server'
+import { ADMIN_COOKIE_NAME, ADMIN_SESSION_MAX_AGE_SECONDS, createAdminSession } from '../lib/admin-auth'
 import { postopPrescriptions } from '../lib/opd-prescriptions'
 import { orthopedicPlanPhases } from '../lib/opd-plan-phases-orthopedic'
 import { nonOrthopedicPlanPhases } from '../lib/opd-plan-phases-nonorthopedic'
@@ -59,8 +61,14 @@ test('supplemental head-neck and VATS plans also have stage-specific precautions
   assert.match(vats.phases[3].plan, /pulmonary rehabilitation/)
 })
 
-test('admin API returns only the phase-based prescription fields with no-store caching', async () => {
-  const response = GET()
+test('admin API returns only the phase-based prescription fields with no-store caching', async (t) => {
+  const originalSecret = process.env.ADMIN_SECRET
+  t.after(() => { if (originalSecret === undefined) delete process.env.ADMIN_SECRET; else process.env.ADMIN_SECRET = originalSecret })
+  process.env.ADMIN_SECRET = 'synthetic-opd-admin-private-secret'
+  const session = await createAdminSession(process.env.ADMIN_SECRET)
+  const response = await GET(new NextRequest('https://opd.example.test/api/admin/opd/templates', {
+    headers: { cookie: `${ADMIN_COOKIE_NAME}=${session}` },
+  }))
   assert.equal(response.status, 200)
   assert.equal(response.headers.get('Cache-Control'), 'private, no-store, max-age=0, must-revalidate')
   const data = await response.json()
@@ -70,5 +78,21 @@ test('admin API returns only the phase-based prescription fields with no-store c
     assert.deepEqual(Object.keys(prescription).sort(), ['category', 'hint', 'id', 'phases', 'safety', 'safetyZh', 'title'])
     assert.equal(prescription.safetyZh, postopPrescriptions.find(({ id }) => id === prescription.id)!.safetyZh)
     assert.deepEqual(prescription.phases, postopPrescriptions.find(({ id }) => id === prescription.id)!.phases)
+  }
+})
+
+test('OPD data cannot be read without a valid admin session even when the proxy is skipped', async (t) => {
+  const originalSecret = process.env.ADMIN_SECRET
+  t.after(() => { if (originalSecret === undefined) delete process.env.ADMIN_SECRET; else process.env.ADMIN_SECRET = originalSecret })
+  const secret = 'synthetic-opd-admin-private-secret'
+  process.env.ADMIN_SECRET = secret
+  const expired = await createAdminSession(secret, Date.now() - (ADMIN_SESSION_MAX_AGE_SECONDS + 1) * 1000)
+  const forged = await createAdminSession('different-synthetic-opd-private-secret')
+  for (const cookie of [undefined, secret, expired, forged]) {
+    const headers: Record<string, string> = cookie ? { cookie: `${ADMIN_COOKIE_NAME}=${cookie}` } : {}
+    const response = await GET(new NextRequest('https://opd.example.test/api/admin/opd/templates', { headers }))
+    assert.equal(response.status, 401)
+    assert.deepEqual(await response.json(), { error: 'Unauthorized' })
+    assert.match(response.headers.get('cache-control') ?? '', /private.*no-store/)
   }
 })
