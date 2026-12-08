@@ -3,6 +3,7 @@ import fs from 'fs'
 import path from 'path'
 import { checkRateLimit, getClientIp, isAllowedWriteOrigin, rateLimitError } from '@/lib/rate-limit'
 import { parseArticleFrontmatter } from '@/lib/safe-frontmatter'
+import { ADMIN_API_CACHE_HEADERS, requireAdminApiSession } from '@/lib/admin-api-auth'
 
 const postsDirectory = path.join(process.cwd(), 'content', 'posts')
 const allowedExtensions = new Set(['.mdx', '.md'])
@@ -35,9 +36,12 @@ function findFile(slug: string): string | null {
 
 // GET /api/admin/articles/[slug] — return raw file content
 export async function GET(
-  _req: NextRequest,
+  req: NextRequest,
   { params }: { params: Promise<{ slug: string }> }
 ) {
+  const denied = await requireAdminApiSession(req)
+  if (denied) return denied
+
   const { slug } = await params
   if (!validSlug(slug)) {
     return NextResponse.json({ error: 'Invalid article slug' }, { status: 400 })
@@ -59,7 +63,7 @@ export async function GET(
     fs.closeSync(descriptor)
   }
   const ext = path.extname(filePath)
-  return NextResponse.json({ slug, content, ext })
+  return NextResponse.json({ slug, content, ext }, { headers: ADMIN_API_CACHE_HEADERS })
 }
 
 // PUT /api/admin/articles/[slug] — save raw file content
@@ -67,6 +71,9 @@ export async function PUT(
   req: NextRequest,
   { params }: { params: Promise<{ slug: string }> }
 ) {
+  const denied = await requireAdminApiSession(req)
+  if (denied) return denied
+
   if (!isAllowedWriteOrigin(req.headers, req.nextUrl.origin)) {
     return NextResponse.json({ error: 'Invalid request origin' }, { status: 403 })
   }
@@ -120,5 +127,5 @@ export async function PUT(
   } finally {
     fs.closeSync(descriptor)
   }
-  return NextResponse.json({ ok: true, slug })
+  return NextResponse.json({ ok: true, slug }, { headers: ADMIN_API_CACHE_HEADERS })
 }
