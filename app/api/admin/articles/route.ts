@@ -1,13 +1,17 @@
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import fs from 'fs'
 import path from 'path'
 import { parseArticleFrontmatter } from '@/lib/safe-frontmatter'
+import { ADMIN_API_CACHE_HEADERS, requireAdminApiSession } from '@/lib/admin-api-auth'
 
 const postsDirectory = path.join(process.cwd(), 'content', 'posts')
 
-export function GET() {
+export async function GET(request: NextRequest) {
+  const denied = await requireAdminApiSession(request)
+  if (denied) return denied
+
   if (!fs.existsSync(postsDirectory)) {
-    return NextResponse.json([])
+    return NextResponse.json([], { headers: ADMIN_API_CACHE_HEADERS })
   }
 
   const files = fs
@@ -41,5 +45,5 @@ export function GET() {
   // Sort: newest first
   articles.sort((a, b) => (b.date > a.date ? 1 : -1))
 
-  return NextResponse.json(articles)
+  return NextResponse.json(articles, { headers: ADMIN_API_CACHE_HEADERS })
 }

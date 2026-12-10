@@ -1356,9 +1356,10 @@ const auth = {
     } catch { return false; }
   },
   async logout() {
-    if (!confirm(t('logout_confirm'))) return;
+    if (!confirm(recordVault.memoryOnly && recordVault.dirty ? '本次暫存紀錄尚未匯出。登出會清空，請先匯出加密備份。仍要登出？' : t('logout_confirm'))) return;
     this.epoch++;
     const exchange = this.exchange;
+    const account = exchange ? null : this.user?.email;
     stopRun();
     if (typeof stopMusicPreview === 'function') stopMusicPreview();
     this.user = null;
@@ -1379,10 +1380,10 @@ const auth = {
     try {
       // Ensure an earlier Google exchange cannot set a cookie after sign-out.
       if (exchange) await exchange.catch(() => {});
-      const response = await fsmFetch('/fsm-logout', { method: 'POST' });
+      const response = await fsmFetch('/fsm-logout', { method: 'POST', headers: account ? { 'X-FSM-Account': account } : {} });
       if (!response.ok) throw new Error('Sign-out unavailable');
       announceAuthChange();
-    } catch { showGateError('已鎖定此頁；伺服器登出未完成。網路恢復後請重新整理並再次登出。'); }
+    } catch { showGateError(LANG === 'en' ? 'This page is locked, but server sign-out did not complete. When the connection returns, reload and sign out again.' : '已鎖定此頁；伺服器登出未完成。網路恢復後請重新整理並再次登出。'); }
   }
 };
 auth.save(); // Remove the former readable bearer token without using it to log in.
@@ -4303,7 +4304,7 @@ const RECORDS_LEGACY_OWNER_KEY = 'fsm_records_legacy_owner_v1';
 const RECORDS_MAX_BYTES = 2000000;
 const RECORDS_IDLE_MS = 15 * 60 * 1000;
 let recordsIdleTimer = null, recordsLastActivity = 0, recordsLockNotice = '';
-const recordVault = { owner: '', session: null, key: null, salt: null, records: [], unlocked: false, saving: false, serialized: null, epoch: 0 };
+const recordVault = { owner: '', session: null, key: null, salt: null, records: [], unlocked: false, saving: false, serialized: null, memoryOnly: false, dirty: false, epoch: 0 };
 function recordsOwner() { return auth.isAuthed() && typeof auth.user.email === 'string' ? auth.user.email.trim().toLowerCase() : ''; }
 function recordsStorageKey(owner) { return 'fsm_records_vault_v1:' + owner; }
 function recordsArchiveKey(owner) { return 'fsm_records_legacy_archive_v1:' + owner; }
@@ -4359,7 +4360,7 @@ function recordsFromBase64(text, min, max) {
 function lockRecordsVault() {
   clearTimeout(recordsIdleTimer); recordsIdleTimer = null; recordsLockNotice = '';
   recordVault.epoch++;
-  Object.assign(recordVault, { owner: '', session: null, key: null, salt: null, records: [], unlocked: false, saving: false, serialized: null });
+  Object.assign(recordVault, { owner: '', session: null, key: null, salt: null, records: [], unlocked: false, saving: false, serialized: null, memoryOnly: false, dirty: false });
   const view = $('view-records'); if (view) view.innerHTML = '';
   for (const id of ['sessionPatient', 'sessionComplaint', 'sessionProtocol', 'sessionResponse', 'sessionNotes', 'recordsPassword', 'recordsPasswordConfirm', 'recordSearch']) { const input = $(id); if (input) input.value = ''; }
   for (const id of ['recordList', 'followupInfo', 'followupStepInfo', 'modalTitle']) { const element = $(id); if (element) element.innerHTML = ''; }
@@ -4388,10 +4389,12 @@ function checkRecordsIdle() {
   if (!recordsAreUnlocked()) return false;
   if (Date.now() - recordsLastActivity < RECORDS_IDLE_MS) { scheduleRecordsIdleCheck(); return false; }
   const editing = $('sessionModal').classList.contains('show') || $('customProtocolModal').classList.contains('show');
+  const temporary = recordVault.memoryOnly && recordVault.dirty;
   lockRecordsVault();
   recordsLockNotice = '已因 15 分鐘沒有操作而鎖定紀錄。未儲存的表單已清空；已加密儲存及舊版待遷移的資料均保留。';
   if ($('view-records').classList.contains('active')) renderRecordsView();
-  if (editing) alert(recordsLockNotice);
+  if (temporary) recordsLockNotice = '已因 15 分鐘沒有操作而鎖定。暫存紀錄與未儲存表單已清空；原有加密檔及舊版待遷移資料均保留。';
+  if (editing || temporary) alert(recordsLockNotice);
   return true;
 }
 function noteRecordsActivity(event) {
@@ -4408,22 +4411,57 @@ function loadSessions() {
   syncRecordsOwner();
   return recordsAreUnlocked() ? JSON.parse(JSON.stringify(recordVault.records)) : [];
 }
+function preserveRecordsOnStorageConflict() {
+  if (!recordsAreUnlocked()) { lockRecordsVault(); return; }
+  // An external file update is not a session boundary. Keep the current
+  // records and edit form for recovery, but invalidate pending persistent writes.
+  recordVault.epoch++;
+  recordVault.saving = false;
+  recordVault.memoryOnly = true;
+  recordVault.dirty = true;
+  recordsLockNotice = '另一個分頁已更新保存內容。本頁已改為暫存模式，請先保存正在編輯的表單，再匯出加密備份；不會覆寫其他分頁的檔案。';
+}
+function recordsCanPersist() { return typeof navigator.locks?.request === 'function'; }
+async function withRecordsWriteLock(action) {
+  if (!recordsCanPersist()) throw new Error('此瀏覽器無法安全寫入本機紀錄；請匯出加密備份。');
+  // The legacy archive is shared across accounts, so all record writes and
+  // migration use the same origin-scoped lock. Never wait on a suspended tab.
+  return navigator.locks.request('cam-savant-fsm-record-storage-v1', { mode: 'exclusive', ifAvailable: true }, lock => {
+    if (!lock) throw new Error('另一個分頁正在保存紀錄。本頁內容未清空，請稍後重試。');
+    return action();
+  });
+}
 async function saveSessions(arr) {
+  if (!recordsAreUnlocked() || recordVault.saving) throw new Error('請先解鎖紀錄，並等候上一筆儲存完成。');
+  if (recordVault.memoryOnly) {
+    recordVault.records = validateSessionRecords(arr);
+    recordVault.dirty = true;
+    return true;
+  }
+  const epoch = recordVault.epoch, session = auth.user;
+  return withRecordsWriteLock(() => {
+    if (recordVault.epoch !== epoch || auth.user !== session || !recordsAreUnlocked()) throw new Error('登入已變更，紀錄未儲存。');
+    return saveSessionsTransaction(arr);
+  });
+}
+async function saveSessionsTransaction(arr) {
   if (!recordsAreUnlocked() || recordVault.saving) throw new Error('請先解鎖紀錄，並等候上一筆儲存完成。');
   const records = validateSessionRecords(arr);
   const { owner, key, salt, epoch, session, serialized } = recordVault;
   const storageKey = recordsStorageKey(owner);
-  if (localStorage.getItem(storageKey) !== serialized) { lockRecordsVault(); throw new Error('另一個分頁已更新紀錄，請重新解鎖。'); }
+  if (localStorage.getItem(storageKey) !== serialized) { preserveRecordsOnStorageConflict(); throw new Error('另一個分頁已更新紀錄。本頁內容仍保留，請重新保存表單到暫存模式並匯出備份。'); }
   recordVault.saving = true;
   try {
     const iv = crypto.getRandomValues(new Uint8Array(12));
     const ciphertext = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: new TextEncoder().encode(owner) }, key, new TextEncoder().encode(JSON.stringify(records)));
     if (recordVault.epoch !== epoch || auth.user !== session || !recordsAreUnlocked()) throw new Error('登入已變更，紀錄未儲存。');
-    if (localStorage.getItem(storageKey) !== serialized) { lockRecordsVault(); throw new Error('另一個分頁已更新紀錄，請重新解鎖。'); }
+    if (localStorage.getItem(storageKey) !== serialized) { preserveRecordsOnStorageConflict(); throw new Error('另一個分頁已更新紀錄。本頁內容仍保留，請重新保存表單到暫存模式並匯出備份。'); }
     const next = JSON.stringify({ format: 'fsm-local-records-vault-v1', owner, salt: recordsToBase64(salt), iv: recordsToBase64(iv), data: recordsToBase64(new Uint8Array(ciphertext)) });
     localStorage.setItem(storageKey, next);
+    if (localStorage.getItem(storageKey) !== next) throw new Error('無法確認保存結果，本頁內容未清空，請匯出備份。');
     recordVault.serialized = next;
     recordVault.records = records;
+    recordVault.dirty = false;
     return true;
   } finally { if (recordVault.epoch === epoch) recordVault.saving = false; }
 }
@@ -4453,9 +4491,9 @@ async function unlockRecordsVault(password, confirmation) {
       key = await deriveKey(password, salt);
     }
     if (recordVault.epoch !== epoch || auth.user !== session || recordsOwner() !== owner) return false;
-    Object.assign(recordVault, { key, salt, records, serialized, unlocked: true });
+    Object.assign(recordVault, { key, salt, records, serialized, unlocked: true, memoryOnly: !recordsCanPersist(), dirty: false });
     recordsLastActivity = Date.now();
-    if (serialized === null) await saveSessions([]);
+    if (serialized === null && !recordVault.memoryOnly) await saveSessions([]);
     scheduleRecordsIdleCheck();
     return true;
   } catch (error) {
@@ -4472,6 +4510,15 @@ async function decryptLegacyArchive(envelope, key, owner) {
   return new TextDecoder().decode(plaintext);
 }
 async function migrateLegacyRecords() {
+  if (!recordsAreUnlocked()) return false;
+  if (recordVault.memoryOnly) throw new Error('暫存模式不會搬移或刪除舊紀錄。請使用支援安全保存的瀏覽器。');
+  const epoch = recordVault.epoch, session = auth.user;
+  return withRecordsWriteLock(() => {
+    if (recordVault.epoch !== epoch || auth.user !== session || !recordsAreUnlocked()) return false;
+    return migrateLegacyRecordsTransaction();
+  });
+}
+async function migrateLegacyRecordsTransaction() {
   if (!recordsAreUnlocked()) return false;
   const { owner, session, epoch, key, salt } = recordVault;
   const stillCurrent = () => auth.user === session && recordVault.epoch === epoch && recordsAreUnlocked();
@@ -4494,7 +4541,7 @@ async function migrateLegacyRecords() {
     archive = JSON.stringify({ format: 'fsm-legacy-archive-v1', owner, salt: recordsToBase64(salt), iv: recordsToBase64(iv), data: recordsToBase64(new Uint8Array(data)) });
   }
   if (!stillCurrent()) return false;
-  await saveSessions(merged);
+  await saveSessionsTransaction(merged);
   if (!stillCurrent()) return false;
   localStorage.setItem(archiveKey, archive);
   // Verify both persisted encrypted copies before removing any plaintext.
@@ -4520,10 +4567,14 @@ function downloadLegacyArchive() {
   document.body.appendChild(link); link.click(); document.body.removeChild(link);
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
+window.addEventListener('beforeunload', event => {
+  if (recordVault.memoryOnly && recordVault.dirty) { event.preventDefault(); event.returnValue = ''; }
+});
 window.addEventListener('storage', event => {
   if (event.key === null || event.key === 'fsm_auth_event' || (recordVault.owner && event.key === recordsStorageKey(recordVault.owner))) {
-    lockRecordsVault();
-    if (event.key === null || event.key === 'fsm_auth_event') { auth.epoch++; auth.user = null; resetPersonalProtocolState(); updateAuthUI(); auth.ready = auth.restore(); }
+    if (event.key === null || event.key === 'fsm_auth_event') {
+      lockRecordsVault(); auth.epoch++; auth.user = null; resetPersonalProtocolState(); updateAuthUI(); auth.ready = auth.restore();
+    } else preserveRecordsOnStorageConflict();
     const active = document.querySelector('.tab.active');
     if (active && active.getAttribute('data-view') === 'records') renderRecordsView();
   }
@@ -4552,8 +4603,9 @@ function renderRecordsView() {
   }
   const legacyOwner = localStorage.getItem(RECORDS_LEGACY_OWNER_KEY);
   const hasLegacyArchive = !!localStorage.getItem(recordsArchiveKey(recordVault.owner));
-  const canMigrateLegacy = !!localStorage.getItem(SESSIONS_KEY) && (!legacyOwner || legacyOwner === recordVault.owner);
+  const canMigrateLegacy = !recordVault.memoryOnly && !!localStorage.getItem(SESSIONS_KEY) && (!legacyOwner || legacyOwner === recordVault.owner);
   $('view-records').innerHTML = `
+    ${recordVault.memoryOnly ? '<p role="status">' + escapeHtml(recordsLockNotice || '此瀏覽器只使用本次暫存模式，不會寫入這台電腦。') + ' 請在離開、登出、鎖定或閒置 15 分鐘前匯出加密備份；已保存的舊檔保持不變。</p>' : ''}
     <p>紀錄已解鎖 · <button class="btn-secondary" id="lockRecordsBtn" type="button">鎖定紀錄</button></p>
     ${canMigrateLegacy ? '<p>此裝置留有未加密的舊版資料。確認擁有者後才能遷移；確認後建立加密封存，核對成功才移除未加密副本。</p><button class="btn-secondary" id="migrateLegacyBtn" type="button">確認擁有者並遷移舊紀錄</button>' : ''}
     ${hasLegacyArchive ? '<p>舊紀錄已完整加密封存，使用同一組紀錄密碼，可由匯入功能還原。</p><button class="btn-secondary" type="button" id="downloadLegacyArchiveBtn">下載加密的舊紀錄封存</button>' : ''}
@@ -4568,7 +4620,7 @@ function renderRecordsView() {
     </div>
     <div id="recordList"></div>
   `;
-  $('lockRecordsBtn').addEventListener('click', () => { lockRecordsVault(); renderRecordsView(); });
+  $('lockRecordsBtn').addEventListener('click', () => { if (recordVault.memoryOnly && recordVault.dirty && !confirm('暫存紀錄會清空，請先匯出加密備份。仍要鎖定？')) return; lockRecordsVault(); renderRecordsView(); });
   if ($('downloadLegacyArchiveBtn')) $('downloadLegacyArchiveBtn').addEventListener('click', downloadLegacyArchive);
   if ($('migrateLegacyBtn')) $('migrateLegacyBtn').addEventListener('click', async () => { try { if (await migrateLegacyRecords()) renderRecordsView(); } catch (error) { alert(error.message); } });
   $('newSessionBtn').addEventListener('click', () => openSessionModal(null));

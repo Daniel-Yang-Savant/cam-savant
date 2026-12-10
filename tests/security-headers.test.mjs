@@ -54,6 +54,7 @@ test('the retired callback has its own current hash policy and public pages keep
   const main = policy(headers, '/(.*)')
   assert.match(directive(main, 'script-src'), /'unsafe-inline'/, 'Next static HTML still contains per-page hydration scripts')
   assert.match(directive(main, 'script-src'), /https:\/\/www\.googletagmanager\.com/)
+  assert.equal(directive(main, 'base-uri'), "base-uri 'none'", 'Injected base elements cannot redirect relative asset or form URLs')
 })
 
 test('sensitive Studio responses and same-origin referrers cannot expose query strings to collectors', async () => {

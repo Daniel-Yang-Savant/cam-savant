@@ -239,7 +239,7 @@ describe('postoperative patient authorization', { concurrency: false }, () => {
     try {
       process.env.PERIOP_SIGNING_SECRET = PATIENT_ACCESS_TOKEN
       assert.equal(getPeriopSigningSecret(), undefined)
-      assert.equal((await generateQr(request('/api/admin/periop-qr', {}, 'POST'))).status, 503)
+      assert.equal((await generateQr(request('/api/admin/periop-qr', { admin_token: adminSession }, 'POST'))).status, 503)
       delete process.env.PERIOP_SIGNING_SECRET
       assert.equal(getPeriopSigningSecret(), ADMIN_SECRET)
       const response = await access(request(`/perioperative-rehab/access?token=${PATIENT_ACCESS_TOKEN}`))
@@ -253,7 +253,7 @@ describe('postoperative patient authorization', { concurrency: false }, () => {
       const denied = await access(request(`/perioperative-rehab/access?token=${PATIENT_ACCESS_TOKEN}`))
       expectRedirect(denied, '/perioperative-rehab/locked')
       assert.equal(denied.cookies.get(PERIOP_COOKIE_NAME), undefined)
-      assert.equal((await generateQr(request('/api/admin/periop-qr', {}, 'POST'))).status, 503)
+      assert.equal((await generateQr(request('/api/admin/periop-qr', { admin_token: adminSession }, 'POST'))).status, 401)
       expectRedirect(await proxy(request(`/perioperative-rehab?access=${PATIENT_ACCESS_TOKEN}`)), '/perioperative-rehab/locked')
     } finally {
       process.env.ADMIN_SECRET = ADMIN_SECRET
