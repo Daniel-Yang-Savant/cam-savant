@@ -5,6 +5,7 @@ import {
   getPostsByCategory,
 } from '@/lib/posts'
 import { TEAM } from '@/lib/authors'
+import { DOCTOR_CLINICS, getClinicDoctors, getDoctorClinics, type DoctorClinic } from '@/lib/doctor-clinics'
 import {
   EXERCISE_GUIDE_MODULES,
   getExerciseGuideCollectionModifiedDate,
@@ -20,9 +21,14 @@ const BASE_URL = 'https://camsavant.com'
 
 /** 內容幾乎不變的頁面用固定日期（避免每次部署都宣稱有更新，Google 會不信任 lastmod） */
 const STATIC_PAGE_DATE = new Date('2026-07-18')
-// Physician profiles and doctor-specific clinic information updated together.
+// Base revision for the team information, including profiles without clinic cards.
 const TEAM_PAGE_DATE = new Date('2026-09-07')
 const ENGLISH_SITE_DATE = new Date('2026-08-01')
+
+function clinicPageDate(records: DoctorClinic[]): Date {
+  const checks = records.flatMap(({ checkedAt }) => checkedAt ? [Date.parse(checkedAt)] : [])
+  return new Date(Math.max(TEAM_PAGE_DATE.getTime(), ...checks))
+}
 
 function languageAlternates(zhPath: string, enPath = `/en${zhPath === '/' ? '' : zhPath}`) {
   return {
@@ -83,9 +89,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     const zhPath = `/doctors/${doctor.slug}`
     const enPath = `/en/doctors/${doctor.slug}`
     const alternates = languageAlternates(zhPath, enPath)
+    const lastModified = clinicPageDate(getDoctorClinics(doctor.slug))
     return [
-      { url: `${BASE_URL}${zhPath}`, lastModified: TEAM_PAGE_DATE, changeFrequency: 'monthly' as const, priority: 0.7, alternates },
-      { url: `${BASE_URL}${enPath}`, lastModified: TEAM_PAGE_DATE, changeFrequency: 'monthly' as const, priority: 0.7, alternates },
+      { url: `${BASE_URL}${zhPath}`, lastModified, changeFrequency: 'monthly' as const, priority: 0.7, alternates },
+      { url: `${BASE_URL}${enPath}`, lastModified, changeFrequency: 'monthly' as const, priority: 0.7, alternates },
     ]
   })
 
@@ -93,9 +100,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     const zhPath = `/locations/${location.slug}`
     const enPath = `/en/locations/${location.slug}`
     const alternates = languageAlternates(zhPath, enPath)
+    const lastModified = clinicPageDate(getClinicDoctors(location.slug))
     return [
-      { url: `${BASE_URL}${zhPath}`, lastModified: TEAM_PAGE_DATE, changeFrequency: 'monthly' as const, priority: 0.8, alternates },
-      { url: `${BASE_URL}${enPath}`, lastModified: TEAM_PAGE_DATE, changeFrequency: 'monthly' as const, priority: 0.8, alternates },
+      { url: `${BASE_URL}${zhPath}`, lastModified, changeFrequency: 'monthly' as const, priority: 0.8, alternates },
+      { url: `${BASE_URL}${enPath}`, lastModified, changeFrequency: 'monthly' as const, priority: 0.8, alternates },
     ]
   })
 
@@ -130,28 +138,28 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${BASE_URL}/locations`,
-      lastModified: TEAM_PAGE_DATE,
+      lastModified: clinicPageDate(DOCTOR_CLINICS),
       changeFrequency: 'monthly' as const,
       priority: 0.8,
       alternates: languageAlternates('/locations'),
     },
     {
       url: `${BASE_URL}/en/locations`,
-      lastModified: TEAM_PAGE_DATE,
+      lastModified: clinicPageDate(DOCTOR_CLINICS),
       changeFrequency: 'monthly' as const,
       priority: 0.8,
       alternates: languageAlternates('/locations'),
     },
     {
       url: `${BASE_URL}/contact/wen-wei-lai`,
-      lastModified: TEAM_PAGE_DATE,
+      lastModified: clinicPageDate(getDoctorClinics('wen-wei-lai')),
       changeFrequency: 'monthly' as const,
       priority: 0.6,
       alternates: languageAlternates('/contact/wen-wei-lai'),
     },
     {
       url: `${BASE_URL}/en/contact/wen-wei-lai`,
-      lastModified: TEAM_PAGE_DATE,
+      lastModified: clinicPageDate(getDoctorClinics('wen-wei-lai')),
       changeFrequency: 'monthly' as const,
       priority: 0.6,
       alternates: languageAlternates('/contact/wen-wei-lai'),

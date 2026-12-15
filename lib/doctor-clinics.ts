@@ -18,7 +18,8 @@ export interface DoctorClinic {
 
 /**
  * The only source for each physician's clinic appointments.
- * Official public appointment pages were read on 2026-09-07, for September 7–12.
+ * Checked on 2026-12-15 against the Dec 15–19 and Dec 21–26 schedules.
+ * Friday sessions at Changhua and Yuanlin were also checked for Jan 8, 2027.
  * Links intentionally use stable department entry pages: individual appointment
  * links include a single visit date and expire. The UI names the doctor to select.
  * A source check does not establish a medical-content review or future availability.
@@ -33,10 +34,10 @@ export const DOCTOR_CLINICS: DoctorClinic[] = [
     sourceUrl: 'https://www1.cch.org.tw/opd/service-e.aspx?id=1400&Page=11&#p',
     sourceLabel: '彰基官方復健醫學科門診表',
     sourceLabelEn: 'Changhua official rehabilitation appointment schedule',
-    checkedAt: '2026-09-07',
+    checkedAt: '2026-12-15',
     verificationStatus: 'verified',
-    note: '已核對 2026-09-07 至 09-12 門診表。週二下午另列「體系醫院掛號」，請先洽院方；實際開診、名額與異動以官方系統為準。',
-    noteEn: 'Checked against the September 7–12, 2026 schedule. Tuesday afternoon is separately listed for hospital-network registration; contact the hospital about that session. Confirm current sessions and availability in the official system.',
+    note: '掛號前請至院方門診表確認當日開診時段與名額。',
+    noteEn: 'Check the hospital schedule for the date of your visit and available appointments.',
   },
   {
     doctorSlug: 'yu-kai-yang',
@@ -47,10 +48,10 @@ export const DOCTOR_CLINICS: DoctorClinic[] = [
     sourceUrl: 'https://ny.cch.org.tw/nyrg/opd/service-e.aspx?id=1400&Page=11&#p',
     sourceLabel: '南基官方復健醫學科門診表',
     sourceLabelEn: 'Nantou official rehabilitation appointment schedule',
-    checkedAt: '2026-09-07',
+    checkedAt: '2026-12-15',
     verificationStatus: 'verified',
-    note: '已核對 2026-09-07 至 09-12 門診表；實際開診、名額與異動以官方系統為準。',
-    noteEn: 'Checked against the September 7–12, 2026 schedule. Confirm current sessions and availability in the official system.',
+    note: '掛號前請至院方門診表確認當日開診時段與名額。',
+    noteEn: 'Check the hospital schedule for the date of your visit and available appointments.',
   },
   {
     doctorSlug: 'yu-kai-yang',
@@ -61,10 +62,10 @@ export const DOCTOR_CLINICS: DoctorClinic[] = [
     sourceUrl: 'https://erhlin.cch.org.tw/20rg/opd/service-e.aspx?id=1400&Page=11&#p',
     sourceLabel: '二基官方復健醫學科門診表',
     sourceLabelEn: 'Erlin official rehabilitation appointment schedule',
-    checkedAt: '2026-09-07',
+    checkedAt: '2026-12-15',
     verificationStatus: 'verified',
-    note: '已核對 2026-09-07 至 09-12 門診表；實際開診、名額與異動以官方系統為準。',
-    noteEn: 'Checked against the September 7–12, 2026 schedule. Confirm current sessions and availability in the official system.',
+    note: '掛號前請至院方門診表確認當日開診時段與名額。',
+    noteEn: 'Check the hospital schedule for the date of your visit and available appointments.',
   },
   {
     doctorSlug: 'wen-wei-lai',
@@ -75,10 +76,10 @@ export const DOCTOR_CLINICS: DoctorClinic[] = [
     sourceUrl: 'https://www1.cch.org.tw/opd/service-e.aspx?id=1400&Page=11&#p',
     sourceLabel: '彰基官方復健醫學科門診表',
     sourceLabelEn: 'Changhua official rehabilitation appointment schedule',
-    checkedAt: '2026-09-07',
+    checkedAt: '2026-12-15',
     verificationStatus: 'verified',
-    note: '已核對 2026-09-07 至 09-12 門診表，其中 09-12 週六標示請假。週四上午超音波約診時段尚待院方確認；實際開診與約診安排請先洽院方。',
-    noteEn: 'Checked against the September 7–12, 2026 schedule; September 12 is marked as leave. The Thursday morning ultrasound appointment session remains unconfirmed. Check sessions and appointment-only arrangements with the hospital.',
+    note: '週四上午的超音波約診未列於一般門診表，請直接向院方確認。',
+    noteEn: 'Thursday morning ultrasound appointments are not listed on the regular schedule. Please confirm with the hospital.',
   },
   {
     doctorSlug: 'wen-wei-lai',
@@ -89,10 +90,10 @@ export const DOCTOR_CLINICS: DoctorClinic[] = [
     sourceUrl: 'https://opdhm.cch.org.tw/hmrg/opd/service-e.aspx?id=1400&Page=11&#p',
     sourceLabel: '漢銘官方復健醫學科門診表',
     sourceLabelEn: 'Hanming official rehabilitation appointment schedule',
-    checkedAt: '2026-09-07',
+    checkedAt: '2026-12-15',
     verificationStatus: 'verified',
-    note: '已核對 2026-09-07 至 09-12 門診表；實際開診、名額與異動以官方系統為準。',
-    noteEn: 'Checked against the September 7–12, 2026 schedule. Confirm current sessions and availability in the official system.',
+    note: '掛號前請至院方門診表確認當日開診時段與名額。',
+    noteEn: 'Check the hospital schedule for the date of your visit and available appointments.',
   },
   {
     doctorSlug: 'wen-wei-lai',
@@ -103,10 +104,10 @@ export const DOCTOR_CLINICS: DoctorClinic[] = [
     sourceUrl: 'https://bc.cch.org.tw/bcrg/opd/service-e.aspx?id=1400&Page=11&#p',
     sourceLabel: '員基官方復健醫學科門診表',
     sourceLabelEn: 'Yuanlin official rehabilitation appointment schedule',
-    checkedAt: '2026-09-07',
+    checkedAt: '2026-12-15',
     verificationStatus: 'verified',
-    note: '已核對 2026-09-07 至 09-12 門診表；實際開診、名額與異動以官方系統為準。',
-    noteEn: 'Checked against the September 7–12, 2026 schedule. Confirm current sessions and availability in the official system.',
+    note: '掛號前請至院方門診表確認當日開診時段與名額。',
+    noteEn: 'Check the hospital schedule for the date of your visit and available appointments.',
   },
 ]
 
