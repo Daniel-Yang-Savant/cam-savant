@@ -15,7 +15,8 @@
     "test:fsm": "node --test tests/fsm-*.test.mjs",
     "test:opd": "TSX_TSCONFIG_PATH=scripts/tsconfig.opd-tests.json node --conditions=react-server --import tsx --test scripts/opd-plan-phases.test.ts scripts/opd-hemophilia.test.ts",
     "test:discovery": "node --import tsx --test scripts/article-discovery.test.ts scripts/site-search.test.ts",
-    "test:seo": "node --import tsx --test scripts/seo-contract.test.ts scripts/exercise-guide-related.test.ts scripts/exercise-guide-expansion.test.ts scripts/content-review.test.ts scripts/doctor-clinics.test.ts scripts/pagination.test.ts scripts/related-articles.test.ts scripts/seo-audit/core.test.ts scripts/extract-faqs.test.ts",
+    "test:seo": "node --import tsx --test scripts/seo-contract.test.ts scripts/exercise-guide-related.test.ts scripts/exercise-guide-expansion.test.ts scripts/content-review.test.ts scripts/doctor-clinics.test.ts scripts/pagination.test.ts scripts/related-articles.test.ts scripts/seo-audit/core.test.ts scripts/extract-faqs.test.ts scripts/seo-discovery/*.test.ts",
+    "test:seo-discovery": "node --import tsx --test scripts/seo-discovery/*.test.ts",
     "optimize:covers": "tsx scripts/optimize-cover-images.ts",
     "publish-post": "tsx scripts/publish-from-pdf.ts",
     "prompts": "ts-node scripts/today-tasks.ts",
@@ -31,9 +32,10 @@
     "test:security": "node --import tsx --test scripts/admin-auth.test.ts scripts/content-security.test.ts scripts/analytics-security.test.ts scripts/mdx-security.test.mjs tests/security-*.test.mjs",
     "test:smoke": "node scripts/security-smoke.mjs",
     "audit:articles": "node --import tsx scripts/audit-public-articles.ts",
+    "audit:discovery": "node --import tsx scripts/seo-discovery.ts",
     "check:publish-links": "node --import tsx scripts/check-publish-links.ts",
     "test:publish-links": "node --import tsx --test scripts/link-audit/changed-articles.test.ts scripts/link-audit/next-build.test.ts scripts/link-audit/production-baseline.test.ts scripts/link-audit/public-http.test.ts",
-    "postbuild": "npm run audit:articles && npm run check:publish-links -- --deployment"
+    "postbuild": "npm run audit:articles && npm run audit:discovery && npm run check:publish-links -- --deployment"
   },
   "ts-node": {
     "transpileOnly": true,

@@ -150,6 +150,34 @@ git push
 
 Vercel 會自動建置，並在正式部署前再次執行連結檢查。
 
+## 公開頁面探索與前後比較
+
+2026-12-15 導入：參考 [advertools](https://github.com/eliasdabbas/advertools) 的 sitemap 清冊、robots 批次測試、連結關聯資料及 crawl comparison 方法，以現有 TypeScript、HTML parser 與建置產物讀取器實作。未新增 Python、Scrapy、付費 API 或瀏覽器端套件。
+
+`npm run build` 的 `postbuild` 現在會依序執行既有公開文章稽核、此探索稽核、發布前連結檢查。探索工具只讀本機公開建置；不發送網路請求，不掃描會員、患者、管理員、API 或帶 query 的網址。
+
+```bash
+# 只讀取最近一次 build，輸出 .seo-audit/discovery/ 下的報告
+npm run audit:discovery
+
+# 建立技術基準；若有錯誤或同名檔案已存在，拒絕建立／覆寫
+npm run audit:discovery -- --write-baseline .seo-audit/discovery-baseline-2026-12-15.json
+
+# 重新 build 後比較；不會覆寫基準
+npm run audit:discovery -- --baseline .seo-audit/discovery-baseline-2026-12-15.json
+
+# 純離線規則、連結圖及建置整合測試
+npm run test:seo-discovery
+```
+
+輸出 `report.md`、完整 `report.json` 和可由 Excel 開啟的 `pages.csv`；用 `--output-dir DIR` 改變目錄。JSON 保留 sitemap 原網址／lastmod、各頁連入來源、正文連入來源、從中／英文首頁出發的最短連結距離、重複標題／摘要，以及 Googlebot、Bingbot、`*` 的 robots 規則結果。指定基準後另列 sitemap 增減、靜態 HTML 範圍增減、標題／摘要／canonical／robots／連結變化及 robots.txt 檔案變更。
+
+**判讀方式**：`0` 表示沒有本工具確認的錯誤；`1` 表示 sitemap 頁的 canonical／索引阻擋／建置清單等錯誤；`2` 表示工具未完成。提醒不阻擋建置，也不自動改寫醫療文章。已知的 6 個動態文章列表／分類頁會明列為未讀取；其他預期靜態頁缺失仍算錯誤。缺少動態列表、query 分頁、JavaScript 連結及範圍外頁面，可能造成「無入口候選」或「首頁不可達」；報告不把它們當成已證實的孤立頁。連結深度包含 HTML 中的 nofollow 連結，只描述結構，不能保證爬蟲會跟隨。Bingbot 列使用同一套 Google／REP 比對語意，不模擬各爬蟲的全部行為。
+
+**效益與限制**：目標是在部署前發現公開頁入口、canonical 或 robots 的退步，並留下可比較的技術基準。報告附 build ID 與建置時間；舊 build 不代表目前原始碼或正式站。此工具未量測正式 HTTP／CDN／X-Robots-Tag、Google 收錄、排名或患者轉換。未取得本次 GSC／GA4 的 28／56 天資料，不能聲稱流量改善。需要衡量網站改版效果時，仍依既有流程在實際發布後 28／56／84 天比較；本工具本身不建立排程。
+
+參考來源（2026-12-15 查閱）：[sitemap_to_df](https://advertools.readthedocs.io/en/master/advertools.sitemaps.html)、[robotstxt_test](https://advertools.readthedocs.io/en/master/advertools.robotstxt.html)、[crawlytics.links／compare](https://advertools.readthedocs.io/en/master/advertools.crawlytics.html)、[Google robots.txt 規格](https://developers.google.com/crawling/docs/robots-txt/robots-txt-spec)。本次採用概念並自行實作，未複製上游程式碼。
+
 ## 發布前連結檢查
 
 `npm run check:publish-links` 預設與上游分支比較，可用 `--base <Git 提交>` 指定基準。只檢查這次新增或修改、會出現在網站的中英文文章。站內網址與錨點依本次建置產物檢查，含術後專區。外站只做匿名 HTTP 檢查。正式 Vercel 建置會以上次成功部署的提交為基準。Vercel 未提供基準時，會核對 GitHub 上這個專案的正式部署紀錄。無法確認基準或取得完整差異時，建置會中止並說明原因。

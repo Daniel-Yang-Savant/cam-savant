@@ -43,8 +43,9 @@ export function readBuiltPageArtifact(serverDirectory: string, route: string, ow
 /** Read exact public build outputs in both Next's adapter and local layouts. */
 export function readPublicBuildArtifact(serverDirectory: string, route: string): string | undefined {
   if (route === '/sitemap.xml') return readAppArtifact(serverDirectory, 'sitemap.xml.body', '/sitemap.xml/route', 'APP_ROUTE')
+  if (route === '/robots.txt') return readAppArtifact(serverDirectory, 'robots.txt.body', '/robots.txt/route', 'APP_ROUTE')
   if (!/^\/posts\/[a-zA-Z0-9][a-zA-Z0-9_-]*$/u.test(route) || route.trim() !== route) {
-    throw new Error('Only sitemap and published article build paths are supported.')
+    throw new Error('Only sitemap, robots and published article build paths are supported.')
   }
   return readBuiltPageArtifact(serverDirectory, route, '/(zh)/posts/[slug]/page')
 }
