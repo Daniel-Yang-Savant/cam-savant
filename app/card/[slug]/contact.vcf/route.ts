@@ -1,6 +1,6 @@
 import { getDoctorClinics } from '@/lib/doctor-clinics'
 import { getClinicLocation } from '@/lib/locations'
-import { cardUrl, publishedCards } from '../../cards'
+import { cardLinks, cardUrl, publishedCards } from '../../cards'
 
 export const dynamic = 'force-static'
 export const dynamicParams = false
@@ -36,7 +36,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
 
   const phones: string[] = []
   const notes = [doctor.nameEn]
-  getDoctorClinics(doctor.slug).forEach(({ clinicSlug }, index) => {
+  const clinics = getDoctorClinics(doctor.slug)
+  clinics.forEach(({ clinicSlug }, index) => {
     const clinic = getClinicLocation(clinicSlug)
     if (!clinic?.phoneHref) return
     if (phones.length === 0) notes.push('以下電話均為醫院總機。')
@@ -50,6 +51,10 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
     notes.push(`${clinic.hospital} ${clinic.phone}`)
   })
 
+  const links = cardLinks(doctor.slug).flatMap(({ label, href }, index) => {
+    const group = `item${clinics.length + index + 1}`
+    return [`${group}.URL:${href}`, `${group}.X-ABLabel:${escapeText(label)}`]
+  })
   const lines = [
     'BEGIN:VCARD',
     'VERSION:3.0',
@@ -59,6 +64,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
     `TITLE:${escapeText(doctor.title)}`,
     `URL:${cardUrl(doctor.slug)}`,
     `URL:https://camsavant.com/doctors/${doctor.slug}`,
+    ...links,
     ...phones,
     `NOTE:${escapeText(notes.join('\n'))}`,
     'END:VCARD',
