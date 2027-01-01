@@ -66,6 +66,14 @@ header { margin-bottom: 14px; }
   border: 1px solid #91aaa2; border-radius: 13px;
 }
 .actions .primary { flex: 1.18; }
+.social { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin: 17px -4px 0; }
+.social a {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 68px; gap: 5px; font-size: clamp(12px, 3.35vw, 14px); font-weight: 500;
+}
+.social svg { overflow: visible; width: 40px; height: 40px; padding: 9px; background: #e1ebe4; border-radius: 50%; }
+.social .brand { stroke: none; fill: currentColor; }
+.social a:is(:hover, :focus-visible, :active) svg { background: var(--button); color: white; }
 .primary { background: var(--button); color: white; border-color: var(--button); }
 h2, .directory h1 { font: bold 23px/1.5 var(--serif); letter-spacing: .055em; }
 .clinics h2 { margin-bottom: 8px; }
@@ -130,6 +138,7 @@ body:has(dialog[open]) { overflow: hidden; }
 @media (prefers-color-scheme: dark) {
   :root { --paper: #101f20; --ink: #ecf6ed; --muted: #b1c7c3; --line: #38524e; --button: #16635e; }
   dialog { background: var(--paper); }
+  .social svg { background: #25403d; }
   .sheet [role="status"] { color: #e6c591; }
   .button:not(.primary):hover, summary:hover > svg { background: #31514b; }
   details[open] summary:hover > svg { color: var(--paper); background: var(--ink); }
