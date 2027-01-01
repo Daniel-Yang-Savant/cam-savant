@@ -28,7 +28,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const description = `${doctor.title}。儲存${doctor.name}醫師的聯絡資訊，查看醫師介紹${getDoctorClinics(doctor.slug).length ? '、門診時段與掛號連結' : ''}。`
   return {
     title: `${title} | CAM Savant`, description,
-    metadataBase: new URL(url),
+    metadataBase: new URL('/', url),
     alternates: { canonical: url },
     // Direct sharing only. The full physician profile remains the search landing page.
     robots: { index: false, follow: true },
