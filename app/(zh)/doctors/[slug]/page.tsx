@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation'
 import { TEAM, getAuthorEntryBySlug } from '@/lib/authors'
 import { generateBreadcrumbSchema, generatePhysicianSchema } from '@/lib/schema'
 import { bilingualAlternates } from '@/lib/locales'
+import { publishedCards } from '@/app/card/cards'
 import { getDoctorClinics } from '@/lib/doctor-clinics'
 import DoctorClinicCards from '@/components/DoctorClinicCards'
 
@@ -153,6 +154,15 @@ export default async function DoctorProfilePage({ params }: Props) {
                       className="inline-flex items-center rounded-full bg-neutral-950 dark:bg-neutral-100 px-5 py-2.5 text-sm font-semibold text-white dark:text-neutral-950 hover:bg-neutral-700 dark:hover:bg-neutral-300 transition-colors"
                     >
                       {author.name}醫師看診資訊
+                    </Link>
+                  )}
+                  {publishedCards.some((doctor) => doctor.slug === author.slug) && (
+                    <Link
+                      href={`/card/${author.slug}`}
+                      prefetch={false}
+                      className="inline-flex items-center rounded-full border border-neutral-200 dark:border-neutral-600 px-5 py-2.5 text-sm font-semibold text-neutral-700 dark:text-neutral-200 hover:border-neutral-950 dark:hover:border-neutral-100 transition-colors"
+                    >
+                      電子名片
                     </Link>
                   )}
                   <Link
